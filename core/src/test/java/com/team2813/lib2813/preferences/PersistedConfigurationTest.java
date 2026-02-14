@@ -48,6 +48,7 @@ import org.wpilib.preferences.Preferences;
 import org.wpilib.system.DataLogManager;
 
 /** Tests for {@link PersistedConfiguration}. */
+@Execution(ExecutionMode.SAME_THREAD) // Test updates static state
 @ProvideUniqueNetworkTableInstance(replacePreferencesNetworkTable = true)
 public final class PersistedConfigurationTest {
   private static final double EPSILON = 0.001;
