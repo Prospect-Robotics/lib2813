@@ -17,6 +17,7 @@ package com.team2813.lib2813.vision;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.team2813.lib2813.testing.truth.Pose3dSubject.assertThat;
+import static com.team2813.lib2813.vision.PoseEstimationStrategy.estimateLowestAmbiguityPose;
 import static edu.wpi.first.units.Units.Meters;
 
 import com.team2813.lib2813.testing.junit.jupiter.InitWPILib;
@@ -36,10 +37,8 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.photonvision.EstimatedRobotPose;
-import org.photonvision.PhotonPoseEstimator.PoseStrategy;
 import org.photonvision.simulation.SimCameraProperties;
 import org.photonvision.simulation.VisionSystemSim;
 import org.photonvision.targeting.PhotonTrackedTarget;
@@ -54,18 +53,6 @@ class MultiPhotonPoseEstimatorTest {
 
   private static final Camera FRONT_CAMERA =
       new Camera("front", FRONT_CAMERA_TRANSFORM, SimCameraProperties::PERFECT_90DEG);
-
-  @ParameterizedTest
-  @EnumSource(value = PoseStrategy.class)
-  void getPrimaryStrategy(PoseStrategy poseStrategy, NetworkTableInstance ntInstance) {
-    try (var estimator =
-        MultiPhotonPoseEstimator.builder(
-                ntInstance, ReefscapeAprilTag.createFieldLayout(), poseStrategy)
-            .addCamera(FRONT_CAMERA)
-            .build()) {
-      assertThat(estimator.getPrimaryStrategy()).isEqualTo(poseStrategy);
-    }
-  }
 
   private record PoseTestData(Pose3d robotPose, ReefscapeAprilTag aprilTag) {}
 
@@ -93,7 +80,7 @@ class MultiPhotonPoseEstimatorTest {
             SimCameraProperties::PERFECT_90DEG);
 
     try (var estimator =
-        MultiPhotonPoseEstimator.builder(ntInstance, fieldLayout, PoseStrategy.LOWEST_AMBIGUITY)
+        MultiPhotonPoseEstimator.builder(ntInstance, fieldLayout, estimateLowestAmbiguityPose())
             .addCamera(camera)
             .build()) {
       estimator.addCamerasToSimulator(
@@ -142,7 +129,7 @@ class MultiPhotonPoseEstimatorTest {
             SimCameraProperties::PERFECT_90DEG);
 
     try (var estimator =
-        MultiPhotonPoseEstimator.builder(ntInstance, fieldLayout, PoseStrategy.LOWEST_AMBIGUITY)
+        MultiPhotonPoseEstimator.builder(ntInstance, fieldLayout, estimateLowestAmbiguityPose())
             .addCamera(camera)
             .build()) {
       estimator.addCamerasToSimulator(
