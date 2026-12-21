@@ -1,5 +1,6 @@
 import groovy.time.TimeCategory
 import org.gradle.api.logging.LogLevel;
+import org.gradle.api.tasks.testing.TestListener
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 
@@ -32,10 +33,10 @@ tasks.withType(Test).configureEach { testTask ->
     // See https://stackoverflow.com/a/36130467/95725
     testLogging {
         // Set options for log level LIFECYCLE
-        exceptionFormat TestExceptionFormat.FULL
-        showExceptions true
-        showCauses true
-        showStackTraces true
+        exceptionFormat = TestExceptionFormat.FULL
+        showExceptions = true
+        showCauses = true
+        showStackTraces = true
         events = [TestLogEvent.FAILED, TestLogEvent.SKIPPED]
 
         // Set options for log level DEBUG and INFO
@@ -46,31 +47,34 @@ tasks.withType(Test).configureEach { testTask ->
                       TestLogEvent.SKIPPED,
                       TestLogEvent.STANDARD_ERROR,
                       TestLogEvent.STANDARD_OUT]
-            exceptionFormat TestExceptionFormat.FULL
+            exceptionFormat = TestExceptionFormat.FULL
         }
         info.events = debug.events
         info.exceptionFormat = debug.exceptionFormat
     }
 
-    afterSuite { TestDescriptor desc, TestResult result ->
-        if (!desc.parent) {  // will match the outermost suite
-            def summary = "${result.resultType}"
-            def logLevel = LogLevel.WARN
-            if (result.failedTestCount > 0) {
-                summary = "❗${summary}❗"
-            } else {
-                summary = "💚 ${summary} 💚"
-                logLevel = LogLevel.LIFECYCLE
+    addTestListener(new TestListener() {
+        @Override
+        void afterSuite(TestDescriptor desc, TestResult result) {
+            if (!desc.parent) {  // will match the outermost suite
+                def summary = "${result.resultType}"
+                def logLevel = LogLevel.WARN
+                if (result.failedTestCount > 0) {
+                    summary = "❗${summary}❗"
+                } else {
+                    summary = "💚 ${summary} 💚"
+                    logLevel = LogLevel.LIFECYCLE
+                }
+                def message = "Task :${testTask.project.name}:${testTask.name} results: ${summary} " +
+                        "(${result.testCount} tests, " +
+                        "${result.successfulTestCount} passed, " +
+                        "${result.failedTestCount} failed, " +
+                        "${result.skippedTestCount} skipped) " +
+                        "in ${TimeCategory.minus(new Date(result.endTime), new Date(result.startTime))}"
+                testTask.logger.log(logLevel, message)
             }
-            def message = "Task :${testTask.project.name}:${testTask.name} results: ${summary} " +
-                    "(${result.testCount} tests, " +
-                    "${result.successfulTestCount} passed, " +
-                    "${result.failedTestCount} failed, " +
-                    "${result.skippedTestCount} skipped) " +
-                    "in ${TimeCategory.minus(new Date(result.endTime), new Date(result.startTime))}"
-            logger.log(logLevel, message)
         }
-    }
+    })
 }
 
 tasks.named('jar') {
