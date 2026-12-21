@@ -28,7 +28,7 @@ can include it as a submodule for your robot code.
 To clone the repository, run:
 
 ```shell
-git clone --recurse-submodules https://github.com/Prospect-Robotics/Robot2025.git
+git clone --recurse-submodules https://github.com/Prospect-Robotics/lib2813.git
 ```
 
 ### Option 2: Developing via Submodules
@@ -36,7 +36,7 @@ git clone --recurse-submodules https://github.com/Prospect-Robotics/Robot2025.gi
 #### 1. Adding the lib2813 repo as a submodule
 
 When making changes to lib2813, it is often helpful to build the code along with your robot code.
-To do that, you can add the  lib2813 repo as a submodule.
+To do that, you can add the lib2813 repo as a submodule.
 
 Before adding the submodule, it is recommended that you set the `submodule.stickyRecursiveClone`
 git config option to `true` to make working with submodule easier (see
