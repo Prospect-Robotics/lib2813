@@ -83,28 +83,6 @@ public class TalonFXWrapper implements PIDMotor {
   }
 
   /**
-   * Create a TalonFXWrapper on the specified canbus name.
-   *
-   * @param canID [0, 62] the can ID of the motor
-   * @param canbusName the canbus that the motor is on
-   * @param invertType the invert type
-   * @throws NullPointerException if either {@code invertType} or {@code canbus} are null
-   * @throws IllegalArgumentException if {@code invertType} is not in {@link
-   *     InvertType#rotationValues}. In other words, this exception is thrown when passed an {@link
-   *     InvertType} that is for following motors
-   * @throws InvalidCanIdException if the CAN id is invalid
-   * @deprecated Constructing {@code DeviceInformation} with a CAN bus string is deprecated for
-   *     removal in the 2027 season. Construct instances using a {@link CANBus} instance instead.
-   */
-  @Deprecated(forRemoval = true)
-  public TalonFXWrapper(int canID, String canbusName, InvertType invertType) {
-    this(
-        canID,
-        new CANBus(Objects.requireNonNull(canbusName, "canbus should not be null")),
-        invertType);
-  }
-
-  /**
    * Create a TalonFXWrapper on the RoboRIO's canbus
    *
    * @param canID [0, 62] the can ID of the motor
@@ -226,11 +204,6 @@ public class TalonFXWrapper implements PIDMotor {
   @Override
   public void configPID(double p, double i, double d) {
     configPIDF(0, p, i, d, 0);
-  }
-
-  @Deprecated(forRemoval = true)
-  public void addFollower(int deviceNumber, String canbus, InvertType invertType) {
-    addFollower(deviceNumber, new CANBus(canbus), invertType);
   }
 
   public void addFollower(int deviceNumber, CANBus canbus, InvertType invertType) {

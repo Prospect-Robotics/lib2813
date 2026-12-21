@@ -18,7 +18,6 @@ package com.team2813.lib2813.vendor.ctre;
 import com.ctre.phoenix6.CANBus;
 import com.team2813.lib2813.util.InputValidation;
 import java.util.Objects;
-import java.util.Optional;
 
 public final class DeviceInformation {
   private static final String DEFAULT_CANBUS_NAME = new CANBus().getName();
@@ -49,43 +48,12 @@ public final class DeviceInformation {
   }
 
   /**
-   * Creates a DeviceInformation with a canbus string. If {@code canbus} is {@code null}, method
-   * acts like {@link #DeviceInformation(int)} was called
-   *
-   * @param id the CAN id
-   * @param canbus the name of the CAN bus the device is on
-   * @deprecated Constructing {@code DeviceInformation} with a CAN bus string is deprecated for
-   *     removal in the 2027 season. Construct instances using a {@link CANBus} instance instead.
-   */
-  @Deprecated(forRemoval = true)
-  public DeviceInformation(int id, String canbus) {
-    this.id = InputValidation.checkCanId(id);
-    this.canbus = canbus == null ? new CANBus() : new CANBus(canbus);
-  }
-
-  /**
    * Gets the can id of this device
    *
    * @return the can id of the device
    */
   public int id() {
     return id;
-  }
-
-  /**
-   * Returns the canbus that this device is on, or {@link Optional#empty()} if it is on the RoboRIO
-   * can loop
-   *
-   * @return the canbus that the device is on
-   * @deprecated use {@link #canBus()}}
-   */
-  @Deprecated(forRemoval = true)
-  public Optional<String> canbus() {
-    String canbusName = canbus.getName();
-    if (canbusName.equals(DEFAULT_CANBUS_NAME)) {
-      return Optional.empty();
-    }
-    return Optional.of(canbusName);
   }
 
   /**
