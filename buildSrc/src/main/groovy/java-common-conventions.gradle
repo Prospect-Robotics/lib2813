@@ -11,8 +11,8 @@ plugins {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -103,7 +103,7 @@ spotless {
 
         // Use Google Java Format
         // - aosp() causes it to use a four-space indent
-        googleJavaFormat('1.24.0').reflowLongStrings()
+        googleJavaFormat('1.30.0').reflowLongStrings()
 
         formatAnnotations()  // fix formatting of type annotations
 
