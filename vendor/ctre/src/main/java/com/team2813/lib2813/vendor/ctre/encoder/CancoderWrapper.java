@@ -46,22 +46,6 @@ public class CancoderWrapper implements Encoder {
   }
 
   /**
-   * Creates an instance for a CANcoder on the specified CAN bus name.
-   *
-   * @param deviceId the configured ID of the CANcoder
-   * @param canbusName the name of the CAN bus the device is on
-   * @deprecated Constructing {@code CancoderWrapper} with a CAN bus string is deprecated for
-   *     removal in the 2027 season. Construct instances using a {@link CANBus} instance instead.
-   */
-  @Deprecated(forRemoval = true)
-  public CancoderWrapper(int deviceId, String canbusName) {
-    @SuppressWarnings("removal")
-    DeviceInformation deviceInformation = new DeviceInformation(deviceId, canbusName);
-    info = deviceInformation;
-    cancoder = new CANcoder(deviceId, info.canBus());
-  }
-
-  /**
    * Creates an instance for a CANcoder on the default CAN bus.
    *
    * @param deviceId the configured ID of the CANcoder
