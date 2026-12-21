@@ -42,23 +42,6 @@ public class Pigeon2Wrapper {
    * Constructor
    *
    * @param deviceId [0,62]
-   * @param canbusName the name of the CAN bus the device is on; can be a SocketCAN interface (on
-   *     Linux), or a CANivore device name or serial number
-   * @deprecated Constructing {@code CancoderWrapper} with a CAN bus string is deprecated for
-   *     removal in the 2027 season. Construct instances using a {@link CANBus} instance instead.
-   */
-  @Deprecated(forRemoval = true)
-  public Pigeon2Wrapper(int deviceId, String canbusName) {
-    @SuppressWarnings("removal")
-    DeviceInformation deviceInformation = new DeviceInformation(deviceId, canbusName);
-    info = deviceInformation;
-    pigeon = new Pigeon2(deviceId, info.canBus());
-  }
-
-  /**
-   * Constructor
-   *
-   * @param deviceId [0,62]
    */
   public Pigeon2Wrapper(int deviceId) {
     pigeon = new Pigeon2(deviceId);
