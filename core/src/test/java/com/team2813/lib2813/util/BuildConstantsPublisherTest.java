@@ -22,8 +22,6 @@ import static com.google.common.truth.Truth.assertThat;
 
 import com.google.common.truth.FailureMetadata;
 import com.google.common.truth.Subject;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.time.Instant;
@@ -33,6 +31,8 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import org.junit.jupiter.api.Test;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
 
 public class BuildConstantsPublisherTest {
   // This format must be consistent with the `createVersionFile` settings in the build.gradle.

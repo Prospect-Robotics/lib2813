@@ -15,8 +15,8 @@ limitations under the License.
 */
 package com.team2813.lib2813.vision;
 
-import edu.wpi.first.networktables.NetworkTable;
 import org.photonvision.PhotonCamera;
+import org.wpilib.networktables.NetworkTable;
 
 /**
  * Contains methods and constants for publishing data from robot vision systems to network tables.

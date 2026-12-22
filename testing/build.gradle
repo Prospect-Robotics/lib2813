@@ -7,7 +7,7 @@ plugins {
 dependencies {
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
-    implementation libs.wpilib.newcommands
+    implementation libs.wpilib.commands.v2
     implementation libs.truth
     implementation(platform(libs.junit.bom))
     implementation(libs.junit.jupiter)

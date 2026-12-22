@@ -34,14 +34,14 @@ import com.team2813.lib2813.subsystems.MotorSubsystem;
 import com.team2813.lib2813.util.InvalidCanIdException;
 import com.team2813.lib2813.vendor.ctre.DeviceInformation;
 import com.team2813.lib2813.vendor.ctre.InvertTypes;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
 
 public class TalonFXWrapper implements PIDMotor {
   /** A list of followers, so that they aren't garbage collected */
@@ -83,7 +83,7 @@ public class TalonFXWrapper implements PIDMotor {
   }
 
   /**
-   * Create a TalonFXWrapper on the RoboRIO's canbus
+   * Create a TalonFXWrapper on the default canbus
    *
    * @param canID [0, 62] the can ID of the motor
    * @param invertType the invert type
@@ -94,17 +94,7 @@ public class TalonFXWrapper implements PIDMotor {
    * @throws InvalidCanIdException if the CAN id is invalid
    */
   public TalonFXWrapper(int canID, InvertType invertType) {
-    InvertedValue invertedValue = toInvertedValue(invertType);
-    motor = new TalonFX(checkCanId(canID));
-
-    TalonFXConfiguration config = new TalonFXConfiguration();
-    config.MotorOutput.Inverted = invertedValue;
-    config.CurrentLimits =
-        new CurrentLimitsConfigs().withStatorCurrentLimit(40).withSupplyCurrentLimitEnable(true);
-    TalonFXConfigurator configurator = motor.getConfigurator();
-    configurator.apply(config);
-
-    information = new DeviceInformation(canID);
+    this(canID, new CANBus(), invertType);
   }
 
   public void set(ControlMode controlMode, double demand) {
@@ -170,14 +160,14 @@ public class TalonFXWrapper implements PIDMotor {
    *
    * @param mode the state of the motor controller bridge when output is neutral or disabled
    */
-  public void setNeutralMode(NeutralModeValue mode) {
-    motor.setNeutralMode(mode);
+  public void configNeutralMode(NeutralModeValue mode) {
+    motor.configNeutralMode(mode);
   }
 
   /**
    * Sends a disable command to the motor, placing it in its neutral value.
    *
-   * @see TalonFXWrapper#setNeutralMode(NeutralModeValue)
+   * @see TalonFXWrapper#configNeutralMode(NeutralModeValue)
    */
   @Override
   public void stopMotor() {
@@ -220,16 +210,7 @@ public class TalonFXWrapper implements PIDMotor {
   }
 
   public void addFollower(int deviceNumber, InvertType invertType) {
-    TalonFX follower = new TalonFX(checkCanId(deviceNumber));
-    Optional<MotorAlignmentValue> alignmentValue = toMotorAlignmentValue(invertType);
-    if (alignmentValue.isEmpty()) {
-      TalonFXConfiguration conf = new TalonFXConfiguration();
-      conf.MotorOutput.Inverted = toInvertedValue(invertType);
-      follower.setControl(new StrictFollower(information.id()));
-    } else {
-      follower.setControl(new Follower(information.id(), alignmentValue.get()));
-    }
-    followers.add(follower); // add to follower list so TalonFX follower object is preserved
+    addFollower(deviceNumber, new CANBus(), invertType);
   }
 
   private static Optional<MotorAlignmentValue> toMotorAlignmentValue(InvertType invertType) {

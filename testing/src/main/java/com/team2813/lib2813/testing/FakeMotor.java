@@ -19,11 +19,11 @@ import static com.google.common.truth.Truth.assertThat;
 
 import com.team2813.lib2813.control.ControlMode;
 import com.team2813.lib2813.control.Motor;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Resistance;
-import edu.wpi.first.units.measure.Voltage;
 import java.util.Objects;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Resistance;
+import org.wpilib.units.measure.Voltage;
 
 /**
  * A fake implementation of {@link Motor}; used for testing.

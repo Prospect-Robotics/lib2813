@@ -15,11 +15,11 @@ limitations under the License.
 */
 package com.team2813.lib2813.limelight;
 
-import edu.wpi.first.wpilibj.Filesystem;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import org.wpilib.system.Filesystem;
 
 public interface Limelight {
 

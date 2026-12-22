@@ -15,11 +15,11 @@ limitations under the License.
 */
 package com.team2813.lib2813.subsystems.lightshow;
 
-import edu.wpi.first.wpilibj.util.Color;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Optional;
 import java.util.Set;
+import org.wpilib.util.Color;
 
 /**
  * A lightshow that changes color when a State transitions from inactive to active.

@@ -1,5 +1,5 @@
 /*
-Copyright 2025 Prospect Robotics SWENext Club
+Copyright 2025-2026 Prospect Robotics SWENext Club
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -15,13 +15,13 @@ limitations under the License.
 */
 package com.team2813.lib2813.vision;
 
-import edu.wpi.first.networktables.StructSubscriber;
-import edu.wpi.first.networktables.TimestampedObject;
-import edu.wpi.first.units.TimeUnit;
-import edu.wpi.first.units.Units;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import org.wpilib.networktables.StructSubscriber;
+import org.wpilib.networktables.TimestampedObject;
+import org.wpilib.units.TimeUnit;
+import org.wpilib.units.Units;
 
 /**
  * Holder for a value to publish to network tables with a provided timestamp.
@@ -40,7 +40,7 @@ final class TimestampedValue<T> {
    * @param value the value record or computed at the provided timestamp.
    * @return timestamped value with the provided parameters
    * @param <T> Type of the value
-   * @see edu.wpi.first.wpilibj.Timer#getFPGATimestamp()
+   * @see org.wpilib.system.Timer#getFPGATimestamp()
    */
   public static <T> TimestampedValue<T> withFpgaTimestamp(
       double fpgaTimestamp, TimeUnit timeUnit, T value) {
@@ -55,7 +55,7 @@ final class TimestampedValue<T> {
    * @param value the value record or computed at the provided timestamp.
    * @return timestamped value with the provided parameters
    * @param <T> type of the value
-   * @see edu.wpi.first.wpilibj.Timer#getFPGATimestamp()
+   * @see org.wpilib.system.Timer#getFPGATimestamp()
    */
   public static <T> TimestampedValue<T> withFpgaTimestampMicros(long fpgaTimestamp, T value) {
     return new TimestampedValue<>(fpgaTimestamp, value);

@@ -15,12 +15,12 @@ limitations under the License.
 */
 package com.team2813.lib2813.vision;
 
-import edu.wpi.first.math.geometry.Transform3d;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.photonvision.simulation.SimCameraProperties;
 import org.photonvision.simulation.VisionSystemSim;
+import org.wpilib.math.geometry.Transform3d;
 
 /**
  * A camera on a robot.

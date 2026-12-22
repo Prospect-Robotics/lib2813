@@ -15,30 +15,29 @@ limitations under the License.
 */
 package com.team2813.lib2813.subsystems;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.Rotations;
+import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Rotations;
 
 import com.team2813.lib2813.control.ControlMode;
 import com.team2813.lib2813.control.Encoder;
 import com.team2813.lib2813.control.Motor;
 import com.team2813.lib2813.control.PIDMotor;
-import edu.wpi.first.math.MathSharedStore;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.networktables.BooleanPublisher;
-import edu.wpi.first.networktables.DoublePublisher;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.units.AngleUnit;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.util.sendable.Sendable;
-import edu.wpi.first.util.sendable.SendableBuilder;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Objects;
 import java.util.function.Supplier;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.networktables.BooleanPublisher;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.telemetry.TelemetryTable;
+import org.wpilib.tunable.TunableRegistry;
+import org.wpilib.units.AngleUnit;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Current;
 
 /**
  * Defines a generic subsystem comprising a motor and encoder.
@@ -98,7 +97,8 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
       appliedCurrentPublisher = null;
       setpointPublisher = null;
     }
-    addChild("controller", new PIDSendable());
+
+    TunableRegistry.publish("/" + getName() + "/controller", controller);
   }
 
   /**
@@ -186,7 +186,7 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
    *
    * @param output Output provided by the PID controller.
    * @return Output to provide to the motor.
-   * @see edu.wpi.first.math.MathUtil#clamp(double, double, double)
+   * @see Math#clamp(double, double, double)
    * @since 2.0.0
    */
   protected double clampOutput(double output) {
@@ -215,6 +215,12 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
       atPositionPublisher.set(atPosition());
       appliedCurrentPublisher.set(motor.getAppliedCurrent().in(Amps));
     }
+  }
+
+  @Override
+  public void logTo(TelemetryTable table) {
+    super.logTo(table);
+    table.log("controller", controller);
   }
 
   /** A configuration for a MotorSubsystem */
@@ -417,39 +423,6 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
     public void stopMotor() {
       pidControlEnabled = false;
       motor.stopMotor();
-    }
-  }
-
-  /** A Sendable implementation that allows users to update PID settings. */
-  private class PIDSendable implements Sendable {
-
-    /**
-     * {@inheritDoc
-     *
-     * <p>This is modeled after {@link PIDController#initSendable(SendableBuilder)},
-     * but does not support changing the setpoint.
-     */
-    @Override
-    public void initSendable(SendableBuilder builder) {
-      builder.setSmartDashboardType("PIDController");
-      builder.addDoubleProperty("p", controller::getP, controller::setP);
-      builder.addDoubleProperty("i", controller::getI, controller::setI);
-      builder.addDoubleProperty("d", controller::getD, controller::setD);
-      builder.addDoubleProperty(
-          "izone",
-          controller::getIZone,
-          (double toSet) -> {
-            try {
-              controller.setIZone(toSet);
-            } catch (IllegalArgumentException e) {
-              MathSharedStore.reportError(
-                  "IZone must be a non-negative number!", e.getStackTrace());
-            }
-          });
-      builder.addDoubleProperty(
-          "acceptableError",
-          controller::getErrorTolerance,
-          t -> controller.setTolerance(Math.abs(t)));
     }
   }
 }

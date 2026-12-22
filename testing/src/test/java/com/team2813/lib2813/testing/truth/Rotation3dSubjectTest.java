@@ -17,9 +17,9 @@ package com.team2813.lib2813.testing.truth;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import edu.wpi.first.math.geometry.Rotation3d;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ArgumentsSource;
+import org.wpilib.math.geometry.Rotation3d;
 
 /** Tests for {@link Rotation3dSubject}. */
 class Rotation3dSubjectTest {

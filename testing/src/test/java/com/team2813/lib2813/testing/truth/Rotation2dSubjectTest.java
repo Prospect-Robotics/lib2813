@@ -17,8 +17,8 @@ package com.team2813.lib2813.testing.truth;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import edu.wpi.first.math.geometry.Rotation2d;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Rotation2d;
 
 /** Tests for {@link Rotation2dSubject}. */
 class Rotation2dSubjectTest {

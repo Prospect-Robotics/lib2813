@@ -20,12 +20,12 @@ import static com.team2813.lib2813.vision.TimestampedStructPublisher.DEFAULT_PUB
 import static com.team2813.lib2813.vision.TimestampedStructPublisher.EXPECTED_UPDATE_FREQUENCY_MICROS;
 
 import com.team2813.lib2813.testing.junit.jupiter.ProvideUniqueNetworkTableInstance;
-import edu.wpi.first.math.geometry.*;
-import edu.wpi.first.networktables.*;
-import edu.wpi.first.units.Units;
 import java.util.*;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.*;
+import org.wpilib.networktables.*;
+import org.wpilib.units.Units;
 
 /** Tests for {@link TimestampedStructPublisher}. */
 @ProvideUniqueNetworkTableInstance(waitForListenerQueueSeconds = 0.6)
@@ -41,7 +41,7 @@ public class TimestampedStructPublisherTest {
       NetworkTableInstance ntInstance) {
     NetworkTable table = ntInstance.getTable(TABLE_NAME);
     return new TimestampedStructPublisher<>(
-        table.getStructTopic(TOPIC_NAME, Translation2d.struct), Translation2d.kZero, fakeClock);
+        table.getStructTopic(TOPIC_NAME, Translation2d.struct), Translation2d.ZERO, fakeClock);
   }
 
   @Test
@@ -57,7 +57,7 @@ public class TimestampedStructPublisherTest {
       List<TimestampedValue<Translation2d>> publishedValues =
           TimestampedValue.readQueue(subscriber);
       TimestampedValue<Translation2d> expectedValue =
-          TimestampedValue.withFpgaTimestampMicros(1, Translation2d.kZero);
+          TimestampedValue.withFpgaTimestampMicros(1, Translation2d.ZERO);
       assertThat(publishedValues).containsExactly(expectedValue);
     }
   }
@@ -143,7 +143,7 @@ public class TimestampedStructPublisherTest {
           TimestampedValue.readQueue(subscriber);
       TimestampedValue<Translation2d> expectedValue =
           TimestampedValue.withFpgaTimestampMicros(
-              firstFpgaTimestampMicros + EXPECTED_UPDATE_FREQUENCY_MICROS, Translation2d.kZero);
+              firstFpgaTimestampMicros + EXPECTED_UPDATE_FREQUENCY_MICROS, Translation2d.ZERO);
       assertThat(publishedValues).containsExactly(expectedValue);
     }
   }

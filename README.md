@@ -54,7 +54,7 @@ To upgrade the version of the lib2813 libraries you are using, simply update the
 ### Vendordeps
 
 - `com.team2813.lib2813:core`:
-  - `WPILibNewCommands.json`
+  - `CommandsV2.json`
 - `com.team2813.lib2813:vendor-ctre`:
   - `Phoenix6.json`
 - `com.team2813.lib2813:vendor-rev`:
@@ -62,6 +62,8 @@ To upgrade the version of the lib2813 libraries you are using, simply update the
 - `com.team2813.lib2813:limelight`:
   - none
 - `com.team2813.lib2813:vision`:
+  - `AprilTag.json`
+  - `CameraServer.json`
   - `photonlib.json`
 - `com.team2813.lib2813:testing`:
-  - `WPILibNewCommands.json`
+  - `CommandsV2.json`

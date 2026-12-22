@@ -8,6 +8,7 @@ dependencies {
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
     implementation libs.gson
+    implementation libs.jackson.databind
 
     api libs.json
 

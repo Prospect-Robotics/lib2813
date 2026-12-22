@@ -15,12 +15,13 @@ limitations under the License.
 */
 package com.team2813.lib2813.vision;
 
-import edu.wpi.first.apriltag.AprilTag;
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
-import edu.wpi.first.math.geometry.Pose3d;
 import java.util.List;
 import java.util.Optional;
+import org.wpilib.fields.Field;
+import org.wpilib.fields.FieldImage;
+import org.wpilib.fields.FieldTag;
+import org.wpilib.fields.Fields;
+import org.wpilib.math.geometry.Pose3d;
 
 /** Contains AprilTags for the Reefscape Welded field. */
 enum ReefscapeAprilTag {
@@ -29,10 +30,10 @@ enum ReefscapeAprilTag {
   RED_PROCESSOR(3),
   BLUE_PROCESSOR(16);
 
-  /** Creates a (mutable) AprilTag for this enum value. */
-  AprilTag toAprilTag() {
-    Optional<Pose3d> tagPose = memoizedFieldLayout().getTagPose(tagId);
-    return new AprilTag(tagId, tagPose.orElseThrow());
+  /** Creates a (mutable) {@code FieldTag} for this enum value. */
+  FieldTag toAprilTag() {
+    Optional<Pose3d> tagPose = memoizedField().getTagPose(tagId);
+    return new FieldTag(tagId, tagPose.orElseThrow());
   }
 
   public int id() {
@@ -40,24 +41,36 @@ enum ReefscapeAprilTag {
   }
 
   /** Creates a field layout for Reefscape Welded with the origin set to zero. */
-  static AprilTagFieldLayout createFieldLayout() {
-    return AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeWelded);
+  static Field createFieldLayout() {
+    return Field.loadField(Fields.FRC_2025_REEFSCAPE_WELDED);
   }
 
   /** Creates a field layout with the dimensions of Reefscape Welded and the given tag. */
-  static AprilTagFieldLayout createFieldLayout(ReefscapeAprilTag tag) {
-    var fieldLayout = memoizedFieldLayout();
-    return new AprilTagFieldLayout(
-        List.of(tag.toAprilTag()), fieldLayout.getFieldLength(), fieldLayout.getFieldWidth());
+  static Field createFieldLayout(ReefscapeAprilTag tag) {
+    Field field = memoizedField();
+    return new Field(
+        field.getName(),
+        field.season,
+        field.game,
+        new FieldImage(
+            field.fieldImage.path,
+            field.fieldImage.top,
+            field.fieldImage.left,
+            field.fieldImage.bottom,
+            field.fieldImage.right),
+        field.getFieldLength(),
+        field.getFieldWidth(),
+        field.program,
+        List.of(tag.toAprilTag()));
   }
 
-  private static AprilTagFieldLayout possiblyNullFieldLayout;
+  private static Field possiblyNullField;
 
-  private static AprilTagFieldLayout memoizedFieldLayout() {
-    if (possiblyNullFieldLayout == null) {
-      possiblyNullFieldLayout = createFieldLayout();
+  private static Field memoizedField() {
+    if (possiblyNullField == null) {
+      possiblyNullField = createFieldLayout();
     }
-    return possiblyNullFieldLayout;
+    return possiblyNullField;
   }
 
   ReefscapeAprilTag(int tagId) {

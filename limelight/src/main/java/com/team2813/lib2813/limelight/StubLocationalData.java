@@ -15,8 +15,8 @@ limitations under the License.
 */
 package com.team2813.lib2813.limelight;
 
-import edu.wpi.first.math.geometry.Pose3d;
 import java.util.*;
+import org.wpilib.math.geometry.Pose3d;
 
 /** Implementation of LocationalData where all optional values return empty values. */
 final class StubLocationalData implements LocationalData {

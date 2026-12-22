@@ -15,7 +15,7 @@ limitations under the License.
 */
 package com.team2813.lib2813.subsystems.lightshow;
 
-import edu.wpi.first.wpilibj.util.Color;
+import org.wpilib.util.Color;
 
 public interface State {
   /**

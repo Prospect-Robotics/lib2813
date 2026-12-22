@@ -15,19 +15,19 @@ limitations under the License.
 */
 package com.team2813.lib2813.preferences;
 
-import static edu.wpi.first.networktables.NetworkTable.PATH_SEPARATOR;
+import static org.wpilib.networktables.NetworkTable.PATH_SEPARATOR;
 
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableEntry;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.NetworkTableType;
-import edu.wpi.first.wpilibj.DataLogManager;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Preferences;
 import java.lang.reflect.*;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.*;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableEntry;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.NetworkTableType;
+import org.wpilib.preferences.Preferences;
+import org.wpilib.system.DataLogManager;
 
 /**
  * Initializes the fields of a Record Class from values stored in {@link Preferences}.
@@ -224,7 +224,7 @@ public final class PersistedConfiguration {
       if (throwExceptions) {
         throw new RuntimeException(e); // For self-tests.
       }
-      DriverStation.reportWarning(
+      DriverStationErrors.reportWarning(
           String.format("Could not copy preferences into %s: %s", recordClass.getSimpleName(), e),
           e.getStackTrace());
       return configWithDefaults;
@@ -570,7 +570,7 @@ public final class PersistedConfiguration {
   private static void initIntegerPreference(String key, int value) {
     NetworkTable table = Preferences.getNetworkTable();
     NetworkTableEntry entry = table.getEntry(key);
-    if (NetworkTableType.kDouble.equals(entry.getType())) {
+    if (NetworkTableType.DOUBLE.equals(entry.getType())) {
       // If we get here that should mean there is a value for this key, so the default value should
       // be ignored. We update the default value just in case, if nothing else than to be
       // consistent with the Preferences "init" methods.

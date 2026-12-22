@@ -15,13 +15,13 @@ limitations under the License.
 */
 package com.team2813.lib2813.vision;
 
-import edu.wpi.first.networktables.StructPublisher;
-import edu.wpi.first.networktables.StructTopic;
-import edu.wpi.first.units.TimeUnit;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj.TimedRobot;
 import java.util.List;
 import java.util.function.Supplier;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.networktables.StructPublisher;
+import org.wpilib.networktables.StructTopic;
+import org.wpilib.units.TimeUnit;
+import org.wpilib.units.Units;
 
 /**
  * Publishes timestamped data to a network tables topic.
@@ -42,7 +42,7 @@ final class TimestampedStructPublisher<S> implements AutoCloseable {
   private static final long MIN_NETWORK_TABLES_TIMESTAMP = 1;
 
   static final long EXPECTED_UPDATE_FREQUENCY_MICROS =
-      (long) (TimedRobot.kDefaultPeriod * MICROS_PER_SECOND);
+      (long) (TimedRobot.DEFAULT_PERIOD * MICROS_PER_SECOND);
   static final long DEFAULT_PUBLISHED_VALUE_VALID_MICROS = 2 * EXPECTED_UPDATE_FREQUENCY_MICROS;
   private long publishedValueValidMicros = DEFAULT_PUBLISHED_VALUE_VALID_MICROS;
 

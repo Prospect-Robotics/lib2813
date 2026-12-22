@@ -15,7 +15,9 @@ limitations under the License.
 */
 package com.team2813.lib2813.vendor.rev.motor;
 
+import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
+import com.revrobotics.ResetMode;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkLowLevel;
@@ -29,13 +31,14 @@ import com.team2813.lib2813.control.InvertType;
 import com.team2813.lib2813.control.PIDMotor;
 import com.team2813.lib2813.vendor.rev.InvertTypes;
 import com.team2813.lib2813.vendor.rev.RevUtils;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
 
 public class SparkMaxWrapper implements PIDMotor {
   private final List<SparkMax> followers = new ArrayList<>();
@@ -43,24 +46,26 @@ public class SparkMaxWrapper implements PIDMotor {
   private final RelativeEncoder encoder;
   private final boolean inverted;
   private final SparkBaseConfig config;
-  private final SparkBase.ResetMode resetMode;
-  private final SparkBase.PersistMode persistMode;
+  private final ResetMode resetMode;
+  private final PersistMode persistMode;
 
   /**
    * Create a new object to control a SPARK MAX motor Controller
    *
+   * @param canPort The CAN port this device is connected to.
    * @param deviceId The device ID.
    * @param type The motor type connected to the controller. Brushless motor wires must be connected
    *     to their matching colors and the hall sensor must be plugged in. Brushed motors must be
    *     connected to the Red and Black terminals only.
    * @param invertType Whether the motor is inverted
    */
-  public SparkMaxWrapper(int deviceId, SparkLowLevel.MotorType type, InvertType invertType) {
-    motor = new SparkMax(deviceId, type);
+  public SparkMaxWrapper(
+      CANPort canPort, int deviceId, SparkLowLevel.MotorType type, InvertType invertType) {
+    motor = new SparkMax(canPort, deviceId, type);
     this.inverted = toSparkMaxInvert(invertType);
     config = new SparkMaxConfig().apply(new AlternateEncoderConfig().inverted(this.inverted));
-    persistMode = SparkBase.PersistMode.kNoPersistParameters;
-    resetMode = SparkBase.ResetMode.kResetSafeParameters;
+    persistMode = PersistMode.kNoPersistParameters;
+    resetMode = ResetMode.kResetSafeParameters;
     RevUtils.revConfig(() -> motor.configure(config, resetMode, persistMode));
     encoder = motor.getEncoder();
   }
@@ -78,19 +83,19 @@ public class SparkMaxWrapper implements PIDMotor {
         break;
       case DUTY_CYCLE:
       default:
-        motor.set(demand);
+        motor.setThrottle(demand);
         break;
     }
   }
 
   @Override
   public Angle getPositionMeasure() {
-    return Units.Rotations.of(encoder.getPosition());
+    return Units.Rotations.of(encoder.getPosition().get());
   }
 
   @Override
   public Current getAppliedCurrent() {
-    return Units.Amps.of(motor.getOutputCurrent());
+    return Units.Amps.of(motor.getOutputCurrent().get());
   }
 
   @Override
@@ -105,7 +110,7 @@ public class SparkMaxWrapper implements PIDMotor {
 
   @Override
   public AngularVelocity getVelocityMeasure() {
-    return Units.Rotations.per(Units.Minute).of(encoder.getVelocity());
+    return Units.Rotations.per(Units.Minute).of(encoder.getVelocity().get());
   }
 
   @Override
@@ -136,8 +141,9 @@ public class SparkMaxWrapper implements PIDMotor {
     configPIDF(0, p, i, d, 0);
   }
 
-  public void addFollower(int deviceId, SparkLowLevel.MotorType type, InvertType invertType) {
-    SparkMax follower = new SparkMax(deviceId, type);
+  public void addFollower(
+      CANPort canPort, int deviceId, SparkLowLevel.MotorType type, InvertType invertType) {
+    SparkMax follower = new SparkMax(canPort, deviceId, type);
     boolean isInverted =
         switch (invertType) {
           case CLOCKWISE, COUNTER_CLOCKWISE -> toSparkMaxInvert(invertType);

@@ -15,12 +15,12 @@ limitations under the License.
 */
 package com.team2813.lib2813.testing.junit.jupiter;
 
-import edu.wpi.first.wpilibj.TimedRobot;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.wpilib.framework.TimedRobot;
 
 /**
  * JUnit Jupiter annotation used to signal tests that depends on WPILib.
@@ -62,5 +62,5 @@ public @interface InitWPILib {
    * The time stepped in between each periodic run when running a command. This is equivalent to the
    * {@code period} argument in {@link TimedRobot#TimedRobot(double)}}.
    */
-  double periodicPeriod() default TimedRobot.kDefaultPeriod;
+  double periodicPeriod() default TimedRobot.DEFAULT_PERIOD;
 }

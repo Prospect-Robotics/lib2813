@@ -19,14 +19,14 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.team2813.lib2813.testing.junit.jupiter.ExtensionAssertions.assertHasNoFailures;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.wpilibj.Preferences;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.preferences.Preferences;
 
 /** Tests for {@link ProvideUniqueNetworkTableInstanceExtension}. */
 class ProvideUniqueNetworkTableInstanceExtensionTest {

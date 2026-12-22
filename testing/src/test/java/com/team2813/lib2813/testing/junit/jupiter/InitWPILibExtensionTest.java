@@ -20,14 +20,6 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import static com.team2813.lib2813.testing.junit.jupiter.ExtensionAssertions.assertHasNoFailures;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
-import edu.wpi.first.hal.HAL;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.RobotState;
-import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.simulation.DriverStationSim;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer;
@@ -37,6 +29,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.hardware.hal.HAL;
+import org.wpilib.simulation.DriverStationSim;
+import org.wpilib.system.Timer;
 
 /** Tests for {@link InitWPILibExtension}. */
 public class InitWPILibExtensionTest {
@@ -45,7 +44,7 @@ public class InitWPILibExtensionTest {
 
   @BeforeAll
   static void initializeHal() {
-    if (!HAL.initialize(500, 0)) {
+    if (!HAL.initialize()) {
       throw new IllegalStateException("Could not initialize Hardware Abstraction Layer");
     }
   }
@@ -64,8 +63,8 @@ public class InitWPILibExtensionTest {
     }
 
     @BeforeAll
-    public static void verifyDriverStationEnabled() {
-      assertThat(DriverStation.isEnabled()).isTrue();
+    public static void verifyRobotStateEnabled() {
+      assertThat(RobotState.isEnabled()).isTrue();
     }
 
     @Test
@@ -175,7 +174,7 @@ public class InitWPILibExtensionTest {
     public void periodicPeriodIsCorrectTest(CommandTester commandTester) {
       PeriodicElapsedCommand command = new PeriodicElapsedCommand();
       commandTester.runUntilComplete(command);
-      assertThat(command.executionTime()).isWithin(0.1).of(TimedRobot.kDefaultPeriod);
+      assertThat(command.executionTime()).isWithin(0.1).of(TimedRobot.DEFAULT_PERIOD);
     }
   }
 
@@ -240,7 +239,7 @@ public class InitWPILibExtensionTest {
       executeCount++;
       assertWithMessage("execute() must only be called twice!").that(executeCount).isLessThan(3);
 
-      double now = Timer.getFPGATimestamp();
+      double now = Timer.getTimestamp();
       if (executeCount == 1) {
         ex1Time = now;
       } else {

@@ -22,11 +22,6 @@ import static com.team2813.lib2813.testing.truth.Pose3dSubject.assertThat;
 import static com.team2813.lib2813.testing.truth.Translation3dSubject.assertThat;
 import static org.junit.Assert.assertEquals;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Translation3d;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -39,6 +34,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.json.JSONObject;
 import org.junit.Test;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Translation3d;
 
 abstract class LimelightTestCase {
 

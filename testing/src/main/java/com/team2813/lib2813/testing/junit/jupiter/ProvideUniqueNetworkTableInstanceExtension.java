@@ -15,8 +15,6 @@ limitations under the License.
 */
 package com.team2813.lib2813.testing.junit.jupiter;
 
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.wpilibj.Preferences;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
@@ -29,6 +27,8 @@ import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.platform.commons.support.AnnotationSupport;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.preferences.Preferences;
 
 /** JUnit Jupiter extension for providing an isolated NetworkTableInstance to tests. */
 final class ProvideUniqueNetworkTableInstanceExtension

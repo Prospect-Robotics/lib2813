@@ -16,8 +16,8 @@ limitations under the License.
 package com.team2813.lib2813.vendor.ctre;
 
 import com.ctre.phoenix6.StatusCode;
-import edu.wpi.first.wpilibj.DriverStation;
 import java.util.function.Supplier;
+import org.wpilib.driverstation.DriverStationErrors;
 
 public class PhoenixUtils {
   private static final int ATTEMPTS = 10;
@@ -25,12 +25,13 @@ public class PhoenixUtils {
   public static void phoenix6Config(Supplier<StatusCode> configMethod) {
     StatusCode errorCode = configMethod.get();
     for (int i = 1; i <= ATTEMPTS && errorCode != StatusCode.OK; i++) {
-      DriverStation.reportError(
+      DriverStationErrors.reportError(
           String.format("%s: Config Attempt %d Failed", errorCode.toString(), i), false);
       errorCode = configMethod.get();
     }
     if (errorCode != StatusCode.OK) {
-      DriverStation.reportError(String.format("%s: Config Failed", errorCode.toString()), false);
+      DriverStationErrors.reportError(
+          String.format("%s: Config Failed", errorCode.toString()), false);
     }
   }
 

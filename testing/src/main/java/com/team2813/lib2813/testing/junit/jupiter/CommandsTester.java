@@ -15,11 +15,11 @@ limitations under the License.
 */
 package com.team2813.lib2813.testing.junit.jupiter;
 
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj.simulation.SimHooks;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.simulation.SimHooks;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Time;
 
 /**
  * Allows tests to run commands.

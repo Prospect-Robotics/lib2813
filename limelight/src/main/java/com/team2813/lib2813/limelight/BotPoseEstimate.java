@@ -15,8 +15,8 @@ limitations under the License.
 */
 package com.team2813.lib2813.limelight;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import java.util.Set;
+import org.wpilib.math.geometry.Pose2d;
 
 /**
  * Represents an estimated position for the robot, obtained from the Limelight.
