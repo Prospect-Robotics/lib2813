@@ -15,10 +15,10 @@ limitations under the License.
 */
 package com.team2813.lib2813.testing.truth;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Translation3d;
 import java.util.stream.Stream;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Translation3d;
 
 /** Represents component in a three-dimensional coordinate system. */
 enum Pose3dComponent implements Component {
@@ -96,13 +96,13 @@ enum Pose3dComponent implements Component {
   abstract Pose3d add(Pose3d pose, double value);
 
   final Translation3d add(Translation3d translation, double value) {
-    Pose3d pose = new Pose3d(translation, Rotation3d.kZero);
+    Pose3d pose = new Pose3d(translation, Rotation3d.ZERO);
     pose = add(pose, value);
     return pose.getTranslation();
   }
 
   final Rotation3d add(Rotation3d rotation, double value) {
-    Pose3d pose = new Pose3d(Translation3d.kZero, rotation);
+    Pose3d pose = new Pose3d(Translation3d.ZERO, rotation);
     pose = add(pose, value);
     return pose.getRotation();
   }

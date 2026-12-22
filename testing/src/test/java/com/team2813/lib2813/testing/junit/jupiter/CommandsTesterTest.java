@@ -18,16 +18,16 @@ package com.team2813.lib2813.testing.junit.jupiter;
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.junit.jupiter.api.Assertions.*;
 
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj2.command.WaitCommand;
 import org.junit.jupiter.api.Test;
+import org.wpilib.command2.WaitCommand;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Time;
 
 @InitWPILib(periodicPeriod = CommandsTesterTest.PERIOD_SECS)
 public final class CommandsTesterTest {
   static final double PERIOD_SECS =
-      TimedRobot.kDefaultPeriod * 2; // a value that isn't the default period
+      TimedRobot.DEFAULT_PERIOD * 2; // a value that isn't the default period
   static final Time ONE_CYCLE = Units.Seconds.of(PERIOD_SECS);
 
   @Test

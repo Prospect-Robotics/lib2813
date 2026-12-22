@@ -16,8 +16,8 @@ limitations under the License.
 package com.team2813.lib2813.vendor.rev;
 
 import com.revrobotics.REVLibError;
-import edu.wpi.first.wpilibj.DriverStation;
 import java.util.function.Supplier;
+import org.wpilib.driverstation.DriverStationErrors;
 
 public class RevUtils {
   private static final int ATTEMPTS = 10;
@@ -25,12 +25,13 @@ public class RevUtils {
   public static void revConfig(Supplier<REVLibError> configMethod) {
     REVLibError errorCode = configMethod.get();
     for (int i = 1; i <= ATTEMPTS && errorCode != REVLibError.kOk; i++) {
-      DriverStation.reportError(
+      DriverStationErrors.reportError(
           String.format("%s: Config Attempt %d Failed", errorCode.toString(), i), false);
       errorCode = configMethod.get();
     }
     if (errorCode != REVLibError.kOk) {
-      DriverStation.reportError(String.format("%s: Config Failed", errorCode.toString()), false);
+      DriverStationErrors.reportError(
+          String.format("%s: Config Failed", errorCode.toString()), false);
     }
   }
 

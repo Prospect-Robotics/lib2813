@@ -17,9 +17,9 @@ package com.team2813.lib2813.testing.junit.jupiter;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.WaitCommand;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.WaitCommand;
+import org.wpilib.units.measure.Time;
 
 /** Variant of {@link WaitCommand} that remembers if the timeout occurred. */
 class TimeoutCommand extends WaitCommand {

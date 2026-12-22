@@ -15,11 +15,6 @@ limitations under the License.
 */
 package com.team2813.lib2813.testing.junit.jupiter;
 
-import edu.wpi.first.hal.HAL;
-import edu.wpi.first.wpilibj.RuntimeType;
-import edu.wpi.first.wpilibj.simulation.DriverStationSim;
-import edu.wpi.first.wpilibj.simulation.SimHooks;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
@@ -31,6 +26,11 @@ import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 import org.junit.platform.commons.support.AnnotationSupport;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.hardware.hal.HAL;
+import org.wpilib.simulation.DriverStationSim;
+import org.wpilib.simulation.SimHooks;
+import org.wpilib.system.RuntimeType;
 
 /** JUnit Jupiter extension for testing code that depends on WPILib. */
 final class InitWPILibExtension
@@ -49,12 +49,12 @@ final class InitWPILibExtension
     // Ensure the Hardware Abstraction Layer is initialized before we try to use it. This logic is
     // based on a comment from Peter Johnson at
     // https://www.chiefdelphi.com/t/driverstation-getalliance-in-gradle-test/
-    if (!HAL.initialize(500, 0)) {
+    if (!HAL.initialize()) {
       throw new IllegalStateException("Could not initialize Hardware Abstraction Layer");
     }
     DriverStationSim.setEnabled(true);
     DriverStationSim.notifyNewData();
-    SimHooks.setHALRuntimeType(RuntimeType.kSimulation.value);
+    SimHooks.setHALRuntimeType(RuntimeType.SIMULATION.value);
 
     CommandScheduler commandScheduler = CommandScheduler.getInstance();
     commandScheduler.enable();

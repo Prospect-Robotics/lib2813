@@ -18,10 +18,10 @@ package com.team2813.lib2813.testing.truth;
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
-import edu.wpi.first.math.geometry.Translation2d;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ArgumentsSource;
+import org.wpilib.math.geometry.Translation2d;
 
 /** Tests for {@link Translation2dSubject}. */
 class Translation2dSubjectTest {

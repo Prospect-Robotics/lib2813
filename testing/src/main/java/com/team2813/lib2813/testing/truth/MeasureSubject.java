@@ -22,9 +22,9 @@ import static com.google.common.truth.Truth.assertAbout;
 import com.google.common.primitives.Doubles;
 import com.google.common.truth.FailureMetadata;
 import com.google.common.truth.Subject;
-import edu.wpi.first.units.Measure;
-import edu.wpi.first.units.Unit;
 import javax.annotation.Nullable;
+import org.wpilib.units.Measure;
+import org.wpilib.units.Unit;
 
 /**
  * Truth subject for making assertions about {@link Measure} values.

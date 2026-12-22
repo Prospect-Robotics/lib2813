@@ -15,10 +15,10 @@ limitations under the License.
 */
 package com.team2813.lib2813.util;
 
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
 import java.util.Optional;
 import java.util.function.Function;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
 
 /**
  * Publishes build constants to NetworkTables.

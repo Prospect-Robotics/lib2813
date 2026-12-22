@@ -15,7 +15,7 @@ limitations under the License.
 */
 package com.team2813.lib2813.testing.junit.jupiter;
 
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.command2.Command;
 
 /**
  * Allows tests to run commands.

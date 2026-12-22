@@ -23,10 +23,10 @@ import com.team2813.lib2813.control.Motor;
 import com.team2813.lib2813.testing.FakeMotor;
 import com.team2813.lib2813.testing.junit.jupiter.CommandTester;
 import com.team2813.lib2813.testing.junit.jupiter.InitWPILib;
-import edu.wpi.first.wpilibj2.command.Command;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.wpilib.command2.Command;
 
 @ParameterizedClass
 @EnumSource(ControlMode.class)

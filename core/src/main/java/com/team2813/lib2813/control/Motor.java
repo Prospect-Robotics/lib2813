@@ -15,7 +15,7 @@ limitations under the License.
 */
 package com.team2813.lib2813.control;
 
-import edu.wpi.first.units.measure.Current;
+import org.wpilib.units.measure.Current;
 
 public interface Motor {
   // motor control

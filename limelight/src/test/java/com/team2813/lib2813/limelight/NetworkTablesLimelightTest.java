@@ -1,5 +1,5 @@
 /*
-Copyright 2025 Prospect Robotics SWENext Club
+Copyright 2025-2026 Prospect Robotics SWENext Club
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -15,12 +15,12 @@ limitations under the License.
 */
 package com.team2813.lib2813.limelight;
 
-import edu.wpi.first.networktables.DoubleArrayEntry;
-import edu.wpi.first.networktables.NetworkTableEntry;
 import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
+import org.wpilib.networktables.DoubleArrayEntry;
+import org.wpilib.networktables.NetworkTableEntry;
 
 public class NetworkTablesLimelightTest extends LimelightTestCase {
   private static final String TABLE_NAME = "limelight";

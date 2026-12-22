@@ -18,23 +18,16 @@ package com.team2813.lib2813.vision;
 import static com.google.common.truth.Truth.assertThat;
 import static com.team2813.lib2813.testing.truth.Pose3dSubject.assertThat;
 import static com.team2813.lib2813.vision.PoseEstimationStrategy.estimateLowestAmbiguityPose;
-import static edu.wpi.first.units.Units.Meters;
+import static org.wpilib.units.Units.Meters;
 
 import com.team2813.lib2813.testing.junit.jupiter.InitWPILib;
 import com.team2813.lib2813.testing.junit.jupiter.ProvideUniqueNetworkTableInstance;
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.units.measure.Distance;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -42,6 +35,17 @@ import org.photonvision.EstimatedRobotPose;
 import org.photonvision.simulation.SimCameraProperties;
 import org.photonvision.simulation.VisionSystemSim;
 import org.photonvision.targeting.PhotonTrackedTarget;
+import org.wpilib.fields.Field;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.telemetry.MockTelemetryBackend;
+import org.wpilib.telemetry.TelemetryRegistry;
+import org.wpilib.units.measure.Distance;
 
 /** Tests for {@link MultiPhotonPoseEstimator}. */
 @ProvideUniqueNetworkTableInstance
@@ -64,15 +68,26 @@ class MultiPhotonPoseEstimatorTest {
         facingAprilTag(ReefscapeAprilTag.BLUE_PROCESSOR, Meters.of(0.5)));
   }
 
+  @BeforeEach
+  void initializeTelemetry() {
+    TelemetryRegistry.reset();
+    TelemetryRegistry.registerBackend("", new MockTelemetryBackend());
+  }
+
+  @AfterEach
+  void tearDownTelemetry() {
+    TelemetryRegistry.reset();
+  }
+
   @ParameterizedTest(name = "{0}")
   @MethodSource("posesInField")
   void processAllUnreadResults_estimatedPoseInField(
       String testName, PoseTestData testData, NetworkTableInstance ntInstance) {
-    AprilTagFieldLayout fieldLayout = ReefscapeAprilTag.createFieldLayout(testData.aprilTag);
+    Field fieldLayout = ReefscapeAprilTag.createFieldLayout(testData.aprilTag);
     VisionSystemSim visionSystemSim = new VisionSystemSim("test");
     visionSystemSim.addAprilTags(fieldLayout);
 
-    double z = testData.aprilTag.toAprilTag().pose.getZ();
+    double z = testData.aprilTag.toAprilTag().getPose().getZ();
     Camera camera =
         new Camera(
             "front",
@@ -99,7 +114,7 @@ class MultiPhotonPoseEstimatorTest {
 
       assertThat(estimateCollector.estimates).hasSize(1);
       assertThat(rejectedPoseCollector.rejectedPoses).isEmpty();
-      assertThat(estimateCollector.estimates.get(0).estimatedPose)
+      assertThat(estimateCollector.estimates.getFirst().estimatedPose)
           .isWithin(0.01)
           .of(testData.robotPose);
     }
@@ -117,11 +132,11 @@ class MultiPhotonPoseEstimatorTest {
   @MethodSource("posesOutOfField")
   void processAllUnreadResults_estimatedPoseOutsideField(
       String testName, PoseTestData testData, NetworkTableInstance ntInstance) {
-    AprilTagFieldLayout fieldLayout = ReefscapeAprilTag.createFieldLayout(testData.aprilTag);
+    Field fieldLayout = ReefscapeAprilTag.createFieldLayout(testData.aprilTag);
     VisionSystemSim visionSystemSim = new VisionSystemSim("test");
     visionSystemSim.addAprilTags(fieldLayout);
 
-    double z = testData.aprilTag.toAprilTag().pose.getZ();
+    double z = testData.aprilTag.toAprilTag().getPose().getZ();
     Camera camera =
         new Camera(
             "front",
@@ -148,7 +163,7 @@ class MultiPhotonPoseEstimatorTest {
 
       assertThat(estimateCollector.estimates).isEmpty();
       assertThat(rejectedPoseCollector.rejectedPoses).hasSize(1);
-      assertThat(targetsUsed(rejectedPoseCollector.rejectedPoses.get(0)))
+      assertThat(targetsUsed(rejectedPoseCollector.rejectedPoses.getFirst()))
           .containsExactly(testData.aprilTag.id());
     }
   }
@@ -159,7 +174,7 @@ class MultiPhotonPoseEstimatorTest {
 
   /** Creates test data with a position that is the given distance away from the given AprilTag. */
   private static Arguments facingAprilTag(ReefscapeAprilTag tag, Distance distanceFromTag) {
-    Pose2d closestTagPose = tag.toAprilTag().pose.toPose2d();
+    Pose2d closestTagPose = tag.toAprilTag().getPose().toPose2d();
     Rotation2d tagRotation = closestTagPose.getRotation();
     double distance = distanceFromTag.in(Meters);
     Translation2d translation =

@@ -44,8 +44,7 @@ public class Pigeon2Wrapper {
    * @param deviceId [0,62]
    */
   public Pigeon2Wrapper(int deviceId) {
-    pigeon = new Pigeon2(deviceId);
-    info = new DeviceInformation(deviceId, pigeon.getNetwork());
+    this(deviceId, new CANBus());
   }
 
   public Pigeon2 getPigeon() {

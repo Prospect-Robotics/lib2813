@@ -23,8 +23,8 @@ import static com.team2813.lib2813.testing.truth.SubjectHelper.checkTolerance;
 import com.google.common.truth.DoubleSubject;
 import com.google.common.truth.FailureMetadata;
 import com.google.common.truth.Subject;
-import edu.wpi.first.math.geometry.Rotation3d;
 import javax.annotation.Nullable;
+import org.wpilib.math.geometry.Rotation3d;
 
 /**
  * Truth Subject for making assertions about {@link Rotation3d} values.
@@ -84,7 +84,7 @@ public final class Rotation3dSubject extends Subject {
   }
 
   public void isZero() {
-    if (!Rotation3d.kZero.equals(actual)) {
+    if (!Rotation3d.ZERO.equals(actual)) {
       failWithActual(simpleFact("expected to be zero"));
     }
   }

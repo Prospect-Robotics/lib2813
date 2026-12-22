@@ -52,7 +52,7 @@ public @interface ProvideUniqueNetworkTableInstance {
 
   /**
    * Whether to call {@link
-   * edu.wpi.first.wpilibj.Preferences#setNetworkTableInstance(edu.wpi.first.networktables.NetworkTableInstance)}
+   * org.wpilib.preferences.Preferences#setNetworkTableInstance(org.wpilib.networktables.NetworkTableInstance)}
    * with the temporary network table instance before starting each test.
    */
   boolean replacePreferencesNetworkTable() default false;

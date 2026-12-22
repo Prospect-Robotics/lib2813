@@ -22,8 +22,8 @@ import static com.team2813.lib2813.testing.truth.SubjectHelper.checkTolerance;
 
 import com.google.common.truth.FailureMetadata;
 import com.google.common.truth.Subject;
-import edu.wpi.first.math.geometry.Pose2d;
 import javax.annotation.Nullable;
+import org.wpilib.math.geometry.Pose2d;
 
 /**
  * Truth Subject for making assertions about {@link Pose2d} values.

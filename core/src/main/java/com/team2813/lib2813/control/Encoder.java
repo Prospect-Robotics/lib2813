@@ -15,8 +15,8 @@ limitations under the License.
 */
 package com.team2813.lib2813.control;
 
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
 
 /** Specifies a device that can perceive rotational positions. */
 public interface Encoder {

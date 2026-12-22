@@ -23,8 +23,8 @@ import static com.team2813.lib2813.testing.truth.SubjectHelper.checkTolerance;
 import com.google.common.truth.DoubleSubject;
 import com.google.common.truth.FailureMetadata;
 import com.google.common.truth.Subject;
-import edu.wpi.first.math.geometry.Translation2d;
 import javax.annotation.Nullable;
+import org.wpilib.math.geometry.Translation2d;
 
 /**
  * Truth Subject for making assertions about {@link Translation2d} values.
@@ -110,7 +110,7 @@ public final class Translation2dSubject extends Subject {
   }
 
   public void isZero() {
-    if (!Translation2d.kZero.equals(actual)) {
+    if (!Translation2d.ZERO.equals(actual)) {
       failWithActual(simpleFact("expected to be zero"));
     }
   }

@@ -17,10 +17,10 @@ package com.team2813.lib2813.testing.truth;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 
 /** Tests for {@link Pose2dSubject}. */
 class Pose2dSubjectTest {

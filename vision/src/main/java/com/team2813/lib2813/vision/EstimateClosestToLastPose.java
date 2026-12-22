@@ -15,11 +15,11 @@ limitations under the License.
 */
 package com.team2813.lib2813.vision;
 
-import edu.wpi.first.math.geometry.Pose3d;
 import java.util.Optional;
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.targeting.PhotonPipelineResult;
+import org.wpilib.math.geometry.Pose3d;
 
 class EstimateClosestToLastPose implements PoseEstimationStrategy {
   private final PhotonPoseEstimator estimator;

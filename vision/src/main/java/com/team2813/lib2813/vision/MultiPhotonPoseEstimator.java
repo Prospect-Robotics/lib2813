@@ -20,15 +20,6 @@ import static com.team2813.lib2813.vision.VisionNetworkTables.getTableForCamera;
 import static java.util.stream.Collectors.toCollection;
 import static java.util.stream.Collectors.toMap;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StructPublisher;
-import edu.wpi.first.wpilibj.DriverStation;
 import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -41,6 +32,15 @@ import org.photonvision.simulation.PhotonCameraSim;
 import org.photonvision.simulation.SimCameraProperties;
 import org.photonvision.simulation.VisionSystemSim;
 import org.photonvision.targeting.PhotonPipelineResult;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.fields.Field;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StructPublisher;
 
 /**
  * Provides estimated robot positions, in field pose, from multiple PhotonVision cameras.
@@ -58,9 +58,9 @@ import org.photonvision.targeting.PhotonPipelineResult;
  * target="_top">the transformation conventions</a> established by WPILib and PhotonVision.
  *
  * <p>Furthermore note that the global robot pose or any of the camera global poses are also
- * referred to as "field-centric pose". In our libraries, field-centric poses are <a
- * href="https://docs.wpilib.org/en/stable/docs/software/basic-programming/coordinate-system.html#always-blue-origin"
- * target="_top">always specified relative to the blue origin</a>.
+ * referred to as "field-relative pose". In our libraries, field-relative poses are <a
+ * href="https://docs.wpilib.org/en/stable/docs/software/basic-programming/coordinate-system.html#field-centered-origin"
+ * target="_top">always specified relative to the center of the field</a>.
  *
  * @param <C> the type for the camera
  * @since 2.0.0
@@ -81,18 +81,17 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
   /** A builder for {@code MultiPhotonPoseEstimator}. */
   public static final class Builder<C extends Camera> {
     private final Map<String, C> cameras = new HashMap<>();
-    private final AprilTagFieldLayout aprilTagFieldLayout;
+    private final Field field;
     private final NetworkTableInstance ntInstance;
     private PoseEstimationStrategy.Factory strategyFactory;
     private Predicate<EstimatedRobotPose> isPoseValid = pose -> true;
 
     Builder(
         NetworkTableInstance ntInstance,
-        AprilTagFieldLayout aprilTagFieldLayout,
+        Field field,
         PoseEstimationStrategy.Factory estimationStrategyFactory) {
       this.ntInstance = Objects.requireNonNull(ntInstance, "ntInstance cannot be null");
-      this.aprilTagFieldLayout =
-          Objects.requireNonNull(aprilTagFieldLayout, "aprilTagFieldLayout cannot be null");
+      this.field = Objects.requireNonNull(field, "field cannot be null");
       this.strategyFactory =
           Objects.requireNonNull(
               estimationStrategyFactory, "estimationStrategyFactory cannot be null");
@@ -138,8 +137,7 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
    *
    * @param ntInstance Network table instance used to log the pose of AprilTag detections as well as
    *     pose estimates.
-   * @param aprilTagFieldLayout WPILib field description (dimensions) including AprilTag 3D
-   *     locations.
+   * @param field WPILib field description (dimensions) including AprilTag 3D locations.
    * @param estimationStrategyFactory Factory to use to create the strategy. Callers will often pass
    *     a factory function from {@link PoseEstimationStrategy}.
    * @param cameraType The type for the camera.
@@ -147,10 +145,10 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
    */
   public static <C extends Camera> Builder<C> builder(
       NetworkTableInstance ntInstance,
-      AprilTagFieldLayout aprilTagFieldLayout,
+      Field field,
       PoseEstimationStrategy.Factory estimationStrategyFactory,
       Class<C> cameraType) {
-    return new Builder<>(ntInstance, aprilTagFieldLayout, estimationStrategyFactory);
+    return new Builder<>(ntInstance, field, estimationStrategyFactory);
   }
 
   /**
@@ -158,17 +156,16 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
    *
    * @param ntInstance Network table instance used to log the pose of AprilTag detections as well as
    *     pose estimates.
-   * @param aprilTagFieldLayout WPILib field description (dimensions) including AprilTag 3D
-   *     locations.
+   * @param field WPILib field description (dimensions) including AprilTag 3D locations.
    * @param estimationStrategyFactory Factory to use to create the strategy. Callers will often pass
    *     a factory function from {@link PoseEstimationStrategy}.
    * @since 2.2
    */
   public static Builder<Camera> builder(
       NetworkTableInstance ntInstance,
-      AprilTagFieldLayout aprilTagFieldLayout,
+      Field field,
       PoseEstimationStrategy.Factory estimationStrategyFactory) {
-    return builder(ntInstance, aprilTagFieldLayout, estimationStrategyFactory, Camera.class);
+    return builder(ntInstance, field, estimationStrategyFactory, Camera.class);
   }
 
   /**
@@ -241,7 +238,7 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
      * @param estimator A pose estimator configured for this camera.
      * @param robotPosePublisher A publisher reporting PhotonVision pose detections to NetworkTables
      *     during the robot runtime.
-     * @param cameraPosePublisher A publisher reporting the position of the camera in field-centric
+     * @param cameraPosePublisher A publisher reporting the position of the camera in field-relative
      *     coordinates. In other words, this is the pose most recently set by {@link @setDrivePose}
      *     with the camera's own robotToCamera pose appended to it.
      */
@@ -323,7 +320,7 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
 
   /** Creates an instance using values from a {@code Builder}. */
   private MultiPhotonPoseEstimator(Builder<C> builder) {
-    isPoseValid = poseIsInField(builder.aprilTagFieldLayout).and(builder.isPoseValid);
+    isPoseValid = poseIsInField(builder.field).and(builder.isPoseValid);
     cameraWrappers =
         builder.cameras.values().stream()
             .map(camera -> createCameraWrapper(builder, camera))
@@ -334,7 +331,7 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
   private static PhotonPoseEstimator.PoseStrategy warnIfNotSupported(
       PhotonPoseEstimator.PoseStrategy poseStrategy) {
     if (UNSUPPORTED_POSE_STRATEGIES.contains(poseStrategy)) {
-      DriverStation.reportWarning(
+      DriverStationErrors.reportWarning(
           String.format("%s not supported; using LOWEST_AMBIGUITY", poseStrategy), true);
       return PhotonPoseEstimator.PoseStrategy.LOWEST_AMBIGUITY;
     }
@@ -350,16 +347,14 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
   private static <C extends Camera> PhotonCameraWrapper<C> createCameraWrapper(
       Builder<C> builder, C camera) {
     PhotonCamera photonCamera = new PhotonCamera(builder.ntInstance, camera.name());
-    PhotonPoseEstimator estimator =
-        new PhotonPoseEstimator(builder.aprilTagFieldLayout, camera.robotToCamera());
+    PhotonPoseEstimator estimator = new PhotonPoseEstimator(builder.field, camera.robotToCamera());
 
     // Create NetworkTables publishers for 1) the position of the camera relative to the robot and
     // 2) the estimated position provided by the camera.
     NetworkTable parentTable = getTableForCamera(photonCamera);
     StructPublisher<Pose3d> cameraPosePublisher =
         parentTable.getStructTopic(CAMERA_POSE_TOPIC, Pose3d.struct).publish();
-    var estimatedPosePublisher =
-        new PhotonVisionPosePublisher(parentTable, builder.aprilTagFieldLayout);
+    var estimatedPosePublisher = new PhotonVisionPosePublisher(parentTable, builder.field);
 
     return new PhotonCameraWrapper<>(
         camera,
@@ -396,7 +391,7 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
    *
    * <p>Callers will typically pass a field-centric drive train pose.
    *
-   * @param pose 2D field-centric (relative to blue origin) pose.
+   * @param pose 2D field-relative pose.
    */
   public void publishCameraPosesRelativeTo(Pose2d pose) {
     Pose3d pose3d = new Pose3d(pose);
@@ -524,17 +519,13 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
   }
 
   /** Creates a predicate that determines if a pose is inside the field. */
-  private static <C extends Camera> Predicate<EstimatedRobotPose> poseIsInField(
-      AprilTagFieldLayout aprilTagFieldLayout) {
+  private static <C extends Camera> Predicate<EstimatedRobotPose> poseIsInField(Field field) {
     return pose -> {
       Pose3d estimate = pose.estimatedPose;
       double x = estimate.getX();
       double y = estimate.getY();
 
-      return x >= 0.0
-          && x <= aprilTagFieldLayout.getFieldLength()
-          && y >= 0.0
-          && y <= aprilTagFieldLayout.getFieldWidth();
+      return x >= 0.0 && x <= field.getFieldLength() && y >= 0.0 && y <= field.getFieldWidth();
     };
   }
 }

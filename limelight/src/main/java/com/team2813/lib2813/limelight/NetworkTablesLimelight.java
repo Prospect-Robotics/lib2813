@@ -19,8 +19,6 @@ import static java.util.Collections.unmodifiableMap;
 
 import com.team2813.lib2813.limelight.LimelightHelpers.LimelightResults;
 import com.team2813.lib2813.limelight.LimelightHelpers.PoseEstimate;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
@@ -29,6 +27,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
 
 class NetworkTablesLimelight implements Limelight {
   private static final double[] ZEROS = new double[6];
@@ -68,7 +68,7 @@ class NetworkTablesLimelight implements Limelight {
 
   private static Optional<BotPoseEstimate> toBotPoseEstimate(
       PoseEstimate estimate, Set<Integer> visibleAprilTags) {
-    if (estimate == null || estimate.tagCount == 0 || Pose2d.kZero.equals(estimate.pose)) {
+    if (estimate == null || estimate.tagCount == 0 || Pose2d.ZERO.equals(estimate.pose)) {
       return Optional.empty();
     }
     return Optional.of(

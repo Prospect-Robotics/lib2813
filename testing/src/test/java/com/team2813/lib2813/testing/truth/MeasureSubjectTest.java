@@ -18,16 +18,16 @@ package com.team2813.lib2813.testing.truth;
 import static com.google.common.truth.ExpectFailure.assertThat;
 import static com.google.common.truth.Truth.assertThat;
 import static com.team2813.lib2813.testing.truth.MeasureSubject.assertThat;
-import static edu.wpi.first.units.Units.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.wpilib.units.Units.*;
 
 import com.google.common.truth.ExpectFailure;
-import edu.wpi.first.units.TemperatureUnit;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Temperature;
-import edu.wpi.first.units.measure.Voltage;
 import org.junit.jupiter.api.Test;
+import org.wpilib.units.TemperatureUnit;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
 
 /** Tests for {@link MeasureSubject}. */
 class MeasureSubjectTest {

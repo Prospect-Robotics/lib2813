@@ -17,7 +17,6 @@ package com.team2813.lib2813.limelight;
 
 import com.team2813.lib2813.limelight.apriltag_map.Fiducial;
 import com.team2813.lib2813.limelight.apriltag_map.FiducialRetriever;
-import edu.wpi.first.math.geometry.Pose3d;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,6 +28,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Executors;
+import org.wpilib.math.geometry.Pose3d;
 
 class AprilTagMapPoseHelper {
   private final LimelightClient limelightClient;

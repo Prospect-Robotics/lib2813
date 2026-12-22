@@ -19,9 +19,6 @@ import static com.team2813.lib2813.limelight.JSONHelper.*;
 import static com.team2813.lib2813.limelight.Optionals.unboxDouble;
 import static java.util.Collections.*;
 
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.wpilibj.DriverStation;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
@@ -32,6 +29,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
 
 class RestLimelight implements Limelight {
   private static final Map<String, RestLimelight> limelights = new HashMap<>();
@@ -93,7 +93,7 @@ class RestLimelight implements Limelight {
       thread.cancel(true);
       executor.awaitTermination(2, TimeUnit.SECONDS);
     } catch (InterruptedException e) {
-      DriverStation.reportError(e.getMessage(), false);
+      DriverStationErrors.reportError(e.getMessage(), false);
     }
   }
 

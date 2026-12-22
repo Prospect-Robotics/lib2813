@@ -15,24 +15,15 @@ limitations under the License.
 */
 package com.team2813.lib2813.limelight;
 
+import static org.wpilib.math.util.UnitConversions.degreesToRadians;
+import static org.wpilib.math.util.UnitConversions.radiansToDegrees;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonFormat.Shape;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.networktables.DoubleArrayEntry;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableEntry;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.TimestampedDoubleArray;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
@@ -40,6 +31,17 @@ import java.net.URL;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation3d;
+import org.wpilib.networktables.DoubleArrayEntry;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableEntry;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.TimestampedDoubleArray;
 
 /**
  * LimelightHelpers provides static methods and classes for interfacing with Limelight vision
@@ -629,9 +631,7 @@ class LimelightHelpers {
     return new Pose3d(
         new Translation3d(inData[0], inData[1], inData[2]),
         new Rotation3d(
-            Units.degreesToRadians(inData[3]),
-            Units.degreesToRadians(inData[4]),
-            Units.degreesToRadians(inData[5])));
+            degreesToRadians(inData[3]), degreesToRadians(inData[4]), degreesToRadians(inData[5])));
   }
 
   /**
@@ -648,7 +648,7 @@ class LimelightHelpers {
       return new Pose2d();
     }
     Translation2d tran2d = new Translation2d(inData[0], inData[1]);
-    Rotation2d r2d = new Rotation2d(Units.degreesToRadians(inData[5]));
+    Rotation2d r2d = new Rotation2d(degreesToRadians(inData[5]));
     return new Pose2d(tran2d, r2d);
   }
 
@@ -664,9 +664,9 @@ class LimelightHelpers {
     result[0] = pose.getTranslation().getX();
     result[1] = pose.getTranslation().getY();
     result[2] = pose.getTranslation().getZ();
-    result[3] = Units.radiansToDegrees(pose.getRotation().getX());
-    result[4] = Units.radiansToDegrees(pose.getRotation().getY());
-    result[5] = Units.radiansToDegrees(pose.getRotation().getZ());
+    result[3] = radiansToDegrees(pose.getRotation().getX());
+    result[4] = radiansToDegrees(pose.getRotation().getY());
+    result[5] = radiansToDegrees(pose.getRotation().getZ());
     return result;
   }
 
@@ -683,9 +683,9 @@ class LimelightHelpers {
     result[0] = pose.getTranslation().getX();
     result[1] = pose.getTranslation().getY();
     result[2] = 0;
-    result[3] = Units.radiansToDegrees(0);
-    result[4] = Units.radiansToDegrees(0);
-    result[5] = Units.radiansToDegrees(pose.getRotation().getRadians());
+    result[3] = radiansToDegrees(0);
+    result[4] = radiansToDegrees(0);
+    result[5] = radiansToDegrees(pose.getRotation().getRadians());
     return result;
   }
 

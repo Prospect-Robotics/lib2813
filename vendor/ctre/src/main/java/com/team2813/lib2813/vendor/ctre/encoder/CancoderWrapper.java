@@ -20,9 +20,9 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.team2813.lib2813.control.Encoder;
 import com.team2813.lib2813.vendor.ctre.DeviceInformation;
 import com.team2813.lib2813.vendor.ctre.PhoenixUtils;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
 
 /**
  * A wrapper for {@link CANcoder} that implements {@link Encoder}.
@@ -51,8 +51,7 @@ public class CancoderWrapper implements Encoder {
    * @param deviceId the configured ID of the CANcoder
    */
   public CancoderWrapper(int deviceId) {
-    cancoder = new CANcoder(deviceId);
-    info = new DeviceInformation(deviceId, cancoder.getNetwork());
+    this(deviceId, new CANBus());
   }
 
   @Override

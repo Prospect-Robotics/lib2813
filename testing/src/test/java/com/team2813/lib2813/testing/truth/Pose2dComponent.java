@@ -15,10 +15,10 @@ limitations under the License.
 */
 package com.team2813.lib2813.testing.truth;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
 import java.util.stream.Stream;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 
 /** Represents component in a two-dimensional coordinate system. */
 enum Pose2dComponent implements Component {
@@ -63,13 +63,13 @@ enum Pose2dComponent implements Component {
   abstract Pose2d add(Pose2d pose, double value);
 
   final Translation2d add(Translation2d translation, double value) {
-    Pose2d pose = new Pose2d(translation, Rotation2d.kZero);
+    Pose2d pose = new Pose2d(translation, Rotation2d.ZERO);
     pose = add(pose, value);
     return pose.getTranslation();
   }
 
   final Rotation2d add(Rotation2d rotation, double value) {
-    Pose2d pose = new Pose2d(Translation2d.kZero, rotation);
+    Pose2d pose = new Pose2d(Translation2d.ZERO, rotation);
     pose = add(pose, value);
     return pose.getRotation();
   }

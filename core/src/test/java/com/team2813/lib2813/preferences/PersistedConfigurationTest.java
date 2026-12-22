@@ -24,13 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.team2813.lib2813.testing.junit.jupiter.ProvideUniqueNetworkTableInstance;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableEntry;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.NetworkTableType;
-import edu.wpi.first.networktables.Topic;
-import edu.wpi.first.wpilibj.DataLogManager;
-import edu.wpi.first.wpilibj.Preferences;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -46,6 +39,13 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableEntry;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.NetworkTableType;
+import org.wpilib.networktables.Topic;
+import org.wpilib.preferences.Preferences;
+import org.wpilib.system.DataLogManager;
 
 /** Tests for {@link PersistedConfiguration}. */
 @ProvideUniqueNetworkTableInstance(replacePreferencesNetworkTable = true)
@@ -99,19 +99,19 @@ public final class PersistedConfigurationTest {
     }
 
     protected final boolean getBooleanValue(String key, boolean defaultValue) {
-      return getTableEntry(key, NetworkTableType.kBoolean).getBoolean(defaultValue);
+      return getTableEntry(key, NetworkTableType.BOOLEAN).getBoolean(defaultValue);
     }
 
     protected final long getIntegerValue(String key) {
-      return getTableEntry(key, NetworkTableType.kInteger).getInteger(-1);
+      return getTableEntry(key, NetworkTableType.INTEGER).getInteger(-1);
     }
 
     protected final double getDoubleValue(String key) {
-      return getTableEntry(key, NetworkTableType.kDouble).getDouble(-1);
+      return getTableEntry(key, NetworkTableType.DOUBLE).getDouble(-1);
     }
 
     protected final String getStringValue(String key) {
-      return getTableEntry(key, NetworkTableType.kString).getString("defaultValue");
+      return getTableEntry(key, NetworkTableType.STRING).getString("defaultValue");
     }
 
     protected final void setIntegerValue(String key, int value) {
@@ -217,7 +217,7 @@ public final class PersistedConfigurationTest {
       NetworkTableEntry entry = table.getEntry(preferenceName);
       assertThat(entry.exists()).isTrue();
       assertThat(entry.isPersistent()).isFalse();
-      assertThat(entry.getType()).isEqualTo(NetworkTableType.kString);
+      assertThat(entry.getType()).isEqualTo(NetworkTableType.STRING);
     }
 
     @Test

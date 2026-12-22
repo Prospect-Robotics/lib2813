@@ -15,7 +15,6 @@ limitations under the License.
 */
 package com.team2813.lib2813.limelight;
 
-import edu.wpi.first.wpilibj.Timer;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -29,6 +28,7 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.Executors;
 import org.json.JSONObject;
+import org.wpilib.system.Timer;
 
 class DataCollection implements Runnable {
   private static final HttpClient client =
@@ -55,7 +55,7 @@ class DataCollection implements Runnable {
     @Override
     public BodySubscriber<Result> apply(ResponseInfo responseInfo) {
       // Get the timestamp before we parse the JSON.
-      double responseTimestamp = Timer.getFPGATimestamp();
+      double responseTimestamp = Timer.getTimestamp();
 
       return BodySubscribers.mapping(
           BodyHandlers.ofString(Charset.defaultCharset()).apply(responseInfo),

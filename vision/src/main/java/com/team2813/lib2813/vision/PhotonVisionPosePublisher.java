@@ -18,17 +18,17 @@ package com.team2813.lib2813.vision;
 import static com.team2813.lib2813.vision.VisionNetworkTables.APRIL_TAG_POSE_TOPIC;
 import static com.team2813.lib2813.vision.VisionNetworkTables.POSE_ESTIMATE_TOPIC;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.StructTopic;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj.Timer;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.targeting.PhotonTrackedTarget;
+import org.wpilib.fields.Field;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.StructTopic;
+import org.wpilib.system.Timer;
+import org.wpilib.units.Units;
 
 /**
  * Publishes timestamped pose estimates from a camera.
@@ -50,33 +50,30 @@ public final class PhotonVisionPosePublisher implements AutoCloseable {
 
   private final TimestampedStructPublisher<Pose3d> robotPosePublisher;
   private final TimestampedStructPublisher<Pose3d> aprilTagPosePublisher;
-  private final AprilTagFieldLayout aprilTagFieldLayout;
+  private final Field field;
 
   /**
    * Creates a publisher that publishes values under the given table.
    *
    * @param parentTable Parent table for all topics published by this publisher instance.
-   * @param aprilTagFieldLayout Layout of AprilTags on the field.
+   * @param field Layout of AprilTags on the field.
    */
-  public PhotonVisionPosePublisher(
-      NetworkTable parentTable, AprilTagFieldLayout aprilTagFieldLayout) {
-    this(parentTable, aprilTagFieldLayout, Timer::getFPGATimestamp);
+  public PhotonVisionPosePublisher(NetworkTable parentTable, Field field) {
+    this(parentTable, field, Timer::getTimestamp);
   }
 
   /** Package-scoped constructor (for unit testing). */
   PhotonVisionPosePublisher(
-      NetworkTable parentTable,
-      AprilTagFieldLayout aprilTagFieldLayout,
-      Supplier<Double> fpgaTimestampSupplier) {
-    this.aprilTagFieldLayout = aprilTagFieldLayout;
+      NetworkTable parentTable, Field field, Supplier<Double> fpgaTimestampSupplier) {
+    this.field = field;
     StructTopic<Pose3d> topic = parentTable.getStructTopic(POSE_ESTIMATE_TOPIC, Pose3d.struct);
     robotPosePublisher =
-        new TimestampedStructPublisher<>(topic, Pose3d.kZero, fpgaTimestampSupplier);
+        new TimestampedStructPublisher<>(topic, Pose3d.ZERO, fpgaTimestampSupplier);
     robotPosePublisher.setTimeUntilStale(
         EXPECTED_MILLIS_BETWEEN_POSE_ESTIMATES, Units.Milliseconds);
     topic = parentTable.getStructTopic(APRIL_TAG_POSE_TOPIC, Pose3d.struct);
     aprilTagPosePublisher =
-        new TimestampedStructPublisher<>(topic, Pose3d.kZero, fpgaTimestampSupplier);
+        new TimestampedStructPublisher<>(topic, Pose3d.ZERO, fpgaTimestampSupplier);
     aprilTagPosePublisher.setTimeUntilStale(
         EXPECTED_MILLIS_BETWEEN_POSE_ESTIMATES, Units.Milliseconds);
   }
@@ -131,8 +128,7 @@ public final class PhotonVisionPosePublisher implements AutoCloseable {
       return Optional.empty();
     }
 
-    Optional<Pose3d> poseOfBestAprilTag =
-        aprilTagFieldLayout.getTagPose(visibleAprilTags.get(0).fiducialId);
+    Optional<Pose3d> poseOfBestAprilTag = field.getTagPose(visibleAprilTags.getFirst().fiducialId);
     return poseOfBestAprilTag.map(
         aprilTagPose ->
             TimestampedValue.withFpgaTimestamp(

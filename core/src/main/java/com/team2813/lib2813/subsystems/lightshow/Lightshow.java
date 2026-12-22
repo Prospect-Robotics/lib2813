@@ -15,14 +15,14 @@ limitations under the License.
 */
 package com.team2813.lib2813.subsystems.lightshow;
 
-import edu.wpi.first.wpilibj.util.Color;
-import edu.wpi.first.wpilibj2.command.Subsystem;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import org.wpilib.command2.Subsystem;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.util.Color;
 
 public abstract class Lightshow extends SubsystemBase {
   /** A static state that signifies that the lights should be off, that is always applied */

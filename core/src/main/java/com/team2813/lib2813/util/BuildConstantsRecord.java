@@ -15,11 +15,11 @@ limitations under the License.
 */
 package com.team2813.lib2813.util;
 
-import edu.wpi.first.wpilibj.DriverStation;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Optional;
+import org.wpilib.driverstation.DriverStationErrors;
 
 record BuildConstantsRecord(
     String mavenName,
@@ -77,7 +77,7 @@ record BuildConstantsRecord(
               + buildConstantsClass.getSimpleName()
               + ": "
               + e.getMessage();
-      DriverStation.reportWarning(message, e.getStackTrace());
+      DriverStationErrors.reportWarning(message, e.getStackTrace());
     }
     return Optional.empty();
   }
@@ -103,7 +103,7 @@ record BuildConstantsRecord(
               + fieldName
               + ": "
               + e.getMessage();
-      DriverStation.reportWarning(message, e.getStackTrace());
+      DriverStationErrors.reportWarning(message, e.getStackTrace());
       return null;
     }
   }
