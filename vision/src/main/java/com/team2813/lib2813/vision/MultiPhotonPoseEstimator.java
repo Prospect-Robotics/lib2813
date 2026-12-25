@@ -520,12 +520,12 @@ public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable
 
   /** Creates a predicate that determines if a pose is inside the field. */
   private static <C extends Camera> Predicate<EstimatedRobotPose> poseIsInField(Field field) {
+    double halfLength = field.getFieldLength() / 2.0;
+    double halfWidth = field.getFieldWidth() / 2.0;
+    Pose3d origin = field.getOrigin();
     return pose -> {
-      Pose3d estimate = pose.estimatedPose;
-      double x = estimate.getX();
-      double y = estimate.getY();
-
-      return x >= 0.0 && x <= field.getFieldLength() && y >= 0.0 && y <= field.getFieldWidth();
+      Pose3d estimate = pose.estimatedPose.relativeTo(field.getOrigin());
+      return Math.abs(estimate.getX()) <= halfLength && Math.abs(estimate.getY()) <= halfWidth;
     };
   }
 }

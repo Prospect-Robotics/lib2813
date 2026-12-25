@@ -24,6 +24,7 @@ import com.team2813.lib2813.testing.junit.jupiter.InitWPILib;
 import com.team2813.lib2813.testing.junit.jupiter.ProvideUniqueNetworkTableInstance;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
@@ -144,7 +145,8 @@ class MultiPhotonPoseEstimatorTest {
             SimCameraProperties::PERFECT_90DEG);
 
     try (var estimator =
-        MultiPhotonPoseEstimator.builder(ntInstance, fieldLayout, estimateLowestAmbiguityPose())
+        MultiPhotonPoseEstimator.builder(
+                ntInstance, fieldLayout, staticPoseStrategy(testData.robotPose))
             .addCamera(camera)
             .build()) {
       estimator.addCamerasToSimulator(
@@ -166,6 +168,13 @@ class MultiPhotonPoseEstimatorTest {
       assertThat(targetsUsed(rejectedPoseCollector.rejectedPoses.getFirst()))
           .containsExactly(testData.aprilTag.id());
     }
+  }
+
+  private static PoseEstimationStrategy.Factory staticPoseStrategy(Pose3d pose) {
+    return estimator ->
+        result ->
+            Optional.of(
+                new EstimatedRobotPose(pose, result.getTimestampSeconds(), result.getTargets()));
   }
 
   private static List<Integer> targetsUsed(EstimatedRobotPose estimatedPose) {
