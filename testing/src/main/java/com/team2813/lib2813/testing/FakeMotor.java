@@ -20,6 +20,7 @@ import static com.google.common.truth.Truth.assertThat;
 import com.team2813.lib2813.control.ControlMode;
 import com.team2813.lib2813.control.Motor;
 import java.util.Objects;
+import org.wpilib.system.RobotController;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Current;
 import org.wpilib.units.measure.Resistance;
@@ -36,6 +37,7 @@ import org.wpilib.units.measure.Voltage;
 public class FakeMotor implements Motor {
   private boolean isStopped = true;
   private double feedForward = 0.0f;
+  private boolean inverted = false;
   public double demand = 0.0f;
 
   public Resistance resistance = Resistance.ofBaseUnits(0.025f, Units.Ohms);
@@ -140,5 +142,23 @@ public class FakeMotor implements Motor {
     } catch (RuntimeException e) {
       throw new RuntimeException("Cannot calculate voltage", e);
     }
+  }
+
+  @Override
+  public double getThrottle() {
+    if (ControlMode.VOLTAGE.equals(controlMode)) {
+      return demand / RobotController.getBatteryVoltage();
+    }
+    return demand;
+  }
+
+  @Override
+  public void setInverted(boolean isInverted) {
+    inverted = isInverted;
+  }
+
+  @Override
+  public boolean getInverted() {
+    return inverted;
   }
 }

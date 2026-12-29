@@ -411,5 +411,20 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
       pidControlEnabled = false;
       motor.stopMotor();
     }
+
+    @Override
+    public double getThrottle() {
+      return motor.getThrottle();
+    }
+
+    @Override
+    public void setInverted(boolean isInverted) {
+      motor.setInverted(isInverted);
+    }
+
+    @Override
+    public boolean getInverted() {
+      return motor.getInverted();
+    }
   }
 }
