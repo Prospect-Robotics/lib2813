@@ -28,10 +28,7 @@ import org.wpilib.command2.Command;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.controller.PIDController;
-import org.wpilib.networktables.BooleanPublisher;
-import org.wpilib.networktables.DoublePublisher;
-import org.wpilib.networktables.NetworkTable;
-import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.tunable.TunableRegistry;
 import org.wpilib.units.AngleUnit;
@@ -70,33 +67,20 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
   protected final ControlMode controlMode;
   protected final AngleUnit rotationUnit;
   private final PIDController controller;
-  private final DoublePublisher positionPublisher;
-  private final BooleanPublisher atPositionPublisher;
-  private final DoublePublisher appliedCurrentPublisher;
-  private final DoublePublisher setpointPublisher;
+  private final boolean logPeriodically;
 
   private boolean pidControlEnabled;
+  private boolean calledSuperLogTo = false;
 
-  protected MotorSubsystem(MotorSubsystemConfiguration builder) {
-    controller = builder.controller;
-    controller.setTolerance(builder.acceptableError);
-    controller.setSetpoint(builder.startingPosition);
-    motor = new ControlledMotor(builder.motor);
-    encoder = builder.encoder;
-    controlMode = builder.controlMode;
-    rotationUnit = builder.rotationUnit;
-    if (builder.ntInstance != null) {
-      NetworkTable networkTable = builder.ntInstance.getTable(getName());
-      positionPublisher = networkTable.getDoubleTopic("position").publish();
-      atPositionPublisher = networkTable.getBooleanTopic("at position").publish();
-      appliedCurrentPublisher = networkTable.getDoubleTopic("applied current").publish();
-      setpointPublisher = networkTable.getDoubleTopic("setpoint").publish();
-    } else {
-      positionPublisher = null;
-      atPositionPublisher = null;
-      appliedCurrentPublisher = null;
-      setpointPublisher = null;
-    }
+  protected MotorSubsystem(MotorSubsystemConfiguration config) {
+    controller = config.controller;
+    controller.setTolerance(config.acceptableError);
+    controller.setSetpoint(config.startingPosition);
+    motor = new ControlledMotor(config.motor);
+    encoder = config.encoder;
+    controlMode = config.controlMode;
+    rotationUnit = config.rotationUnit;
+    logPeriodically = config.logPeriodically;
 
     TunableRegistry.publish("/" + getName() + "/controller", controller);
   }
@@ -209,18 +193,23 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
       double demand = controller.calculate(getMeasurement());
       motor.set(controlMode, clampOutput(demand));
     }
-    if (positionPublisher != null) {
-      positionPublisher.set(encoder.getPositionMeasure().in(Rotations));
-      setpointPublisher.set(getSetpoint().in(Rotations));
-      atPositionPublisher.set(atPosition());
-      appliedCurrentPublisher.set(motor.getAppliedCurrent().in(Amps));
+    if (logPeriodically) {
+      Telemetry.log(getName(), this);
     }
   }
 
   @Override
   public void logTo(TelemetryTable table) {
-    super.logTo(table);
+    if (!calledSuperLogTo) {
+      super.logTo(table);
+      calledSuperLogTo = true;
+    }
+
     table.log("controller", controller);
+    table.log("position", encoder.getPositionMeasure().in(Rotations));
+    table.log("setpoint", getSetpoint().in(Rotations));
+    table.log("atPosition", atPosition());
+    table.log("appliedCurrent", motor.getAppliedCurrent().in(Amps));
   }
 
   /** A configuration for a MotorSubsystem */
@@ -238,7 +227,7 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
     private PIDController controller;
     private double acceptableError;
     private double startingPosition;
-    private NetworkTableInstance ntInstance;
+    private boolean logPeriodically = false;
 
     /**
      * Creates a new configuration for a MotorSubsystems. The default acceptable error is {@value
@@ -365,14 +354,12 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
     }
 
     /**
-     * Enables publishing of data to the provided network table instance.
+     * Enables periodic logging via the Telemetry APIs.
      *
-     * @param ntInstance the network table instance to publish to
-     * @return {@code this} for chaining
-     * @since 2.0.0
+     * @since 3.0.0
      */
-    public MotorSubsystemConfiguration publishTo(NetworkTableInstance ntInstance) {
-      this.ntInstance = ntInstance;
+    public MotorSubsystemConfiguration logPeriodically() {
+      this.logPeriodically = true;
       return this;
     }
   }
