@@ -9,5 +9,5 @@
 
 rootProject.name = 'lib2813'
 gradle.ext.lib_version = "3.0.0-rc-1"
-include 'core', 'limelight', 'vision', 'testing'
+include 'core', 'vision', 'testing'
 include 'vendor:ctre', 'vendor:rev'
