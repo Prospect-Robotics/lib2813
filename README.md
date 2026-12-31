@@ -15,7 +15,7 @@ content:
 
 ```toml
 [versions]
-lib2813 = "2.0.0"
+lib2813 = "3.0.0-rc-1"
 
 [libraries]
 lib2813-core = { module = "com.team2813.lib2813:core", version.ref="lib2813" }
