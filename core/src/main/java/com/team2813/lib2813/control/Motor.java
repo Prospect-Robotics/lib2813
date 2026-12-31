@@ -17,7 +17,6 @@ package com.team2813.lib2813.control;
 
 import org.wpilib.hardware.motor.MotorController;
 import org.wpilib.system.RobotController;
-import org.wpilib.units.measure.Current;
 
 public interface Motor extends MotorController {
   // motor control
@@ -38,14 +37,6 @@ public interface Motor extends MotorController {
    * @param feedForward The feedForward to apply to the motor
    */
   void set(ControlMode mode, double demand, double feedForward);
-
-  /**
-   * Gets the current that is being applied onto the motor
-   *
-   * @since 2.0.0
-   * @return The current applied current
-   */
-  Current getAppliedCurrent();
 
   /**
    * Stops the motor.
