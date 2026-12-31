@@ -32,6 +32,14 @@ hs_err_pid*
 # Generated files
 .idea/**/contentModel.xml
 
+# Generated module files
+*.iml
+.idea/modules.xml
+.idea/modules/
+
+# Android
+.idea/AndroidProjectSystem.xml
+
 # Sensitive or high-churn files
 .idea/**/dataSources/
 .idea/**/dataSources.ids
@@ -95,14 +103,6 @@ fabric.properties
 
 # Android studio 3.1+ serialized cache file
 .idea/caches/build_file_checksums.ser
-
-### Intellij Patch ###
-# Comment Reason: https://github.com/joeblau/gitignore.io/issues/186#issuecomment-215987721
-
-# *.iml
-# modules.xml
-# .idea/misc.xml
-# *.ipr
 
 # Sonarlint plugin
 # https://plugins.jetbrains.com/plugin/7973-sonarlint
