@@ -15,9 +15,11 @@ limitations under the License.
 */
 package com.team2813.lib2813.control;
 
+import org.wpilib.hardware.motor.MotorController;
+import org.wpilib.system.RobotController;
 import org.wpilib.units.measure.Current;
 
-public interface Motor {
+public interface Motor extends MotorController {
   // motor control
 
   /**
@@ -52,5 +54,15 @@ public interface Motor {
    */
   default void stopMotor() {
     set(ControlMode.VOLTAGE, 0);
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * @since 3.0.0
+   */
+  @Override
+  default void setThrottle(double throttle) {
+    set(ControlMode.VOLTAGE, throttle * RobotController.getBatteryVoltage());
   }
 }

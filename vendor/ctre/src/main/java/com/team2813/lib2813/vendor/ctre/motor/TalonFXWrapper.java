@@ -19,6 +19,7 @@ import static com.team2813.lib2813.util.InputValidation.checkCanId;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.SlotConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfigurator;
@@ -126,6 +127,17 @@ public class TalonFXWrapper implements PIDMotor {
   }
 
   @Override
+  public void setVoltage(double voltage) {
+    VoltageOut vo = new VoltageOut(voltage);
+    motor.setControl(vo);
+  }
+
+  @Override
+  public void setThrottle(double throttle) {
+    motor.setThrottle(throttle);
+  }
+
+  @Override
   public Angle getPositionMeasure() {
     return Units.Rotations.of(motor.getPosition().getValueAsDouble());
   }
@@ -229,5 +241,26 @@ public class TalonFXWrapper implements PIDMotor {
         .orElseThrow(
             () ->
                 new IllegalArgumentException("invertType must be CLOCKWISE or COUNTER_CLOCKWISE"));
+  }
+
+  @Override
+  public double getThrottle() {
+    return motor.getThrottle();
+  }
+
+  @Override
+  public void setInverted(boolean isInverted) {
+    TalonFXConfiguration config = new TalonFXConfiguration();
+    config.MotorOutput.Inverted =
+        isInverted ? InvertedValue.CounterClockwise_Positive : InvertedValue.Clockwise_Positive;
+    TalonFXConfigurator configurator = motor.getConfigurator();
+    configurator.apply(config);
+  }
+
+  @Override
+  public boolean getInverted() {
+    MotorOutputConfigs motorOutputConfigs = new MotorOutputConfigs();
+    motor.getConfigurator().refresh(motorOutputConfigs);
+    return motorOutputConfigs.Inverted.equals(InvertedValue.CounterClockwise_Positive);
   }
 }

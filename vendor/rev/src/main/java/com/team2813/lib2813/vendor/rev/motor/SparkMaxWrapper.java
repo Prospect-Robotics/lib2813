@@ -19,7 +19,6 @@ import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.ClosedLoopSlot;
-import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkLowLevel;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.AlternateEncoderConfig;
@@ -42,7 +41,7 @@ import org.wpilib.units.measure.Current;
 
 public class SparkMaxWrapper implements PIDMotor {
   private final List<SparkMax> followers = new ArrayList<>();
-  private final SparkBase motor;
+  private final SparkMax motor;
   private final RelativeEncoder encoder;
   private final boolean inverted;
   private final SparkBaseConfig config;
@@ -86,6 +85,16 @@ public class SparkMaxWrapper implements PIDMotor {
         motor.setThrottle(demand);
         break;
     }
+  }
+
+  @Override
+  public void setVoltage(double voltage) {
+    motor.setVoltage(voltage);
+  }
+
+  @Override
+  public void setThrottle(double throttle) {
+    motor.setThrottle(throttle);
   }
 
   @Override
@@ -163,5 +172,21 @@ public class SparkMaxWrapper implements PIDMotor {
         .orElseThrow(
             () ->
                 new IllegalArgumentException("invertType must be CLOCKWISE or COUNTER_CLOCKWISE"));
+  }
+
+  @Override
+  public double getThrottle() {
+    return motor.getThrottle();
+  }
+
+  @Override
+  public void setInverted(boolean isInverted) {
+    config.inverted(isInverted);
+    RevUtils.revConfig(() -> motor.configure(config, resetMode, persistMode));
+  }
+
+  @Override
+  public boolean getInverted() {
+    return motor.configAccessor.getInverted();
   }
 }
