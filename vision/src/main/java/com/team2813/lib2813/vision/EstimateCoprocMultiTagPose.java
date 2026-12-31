@@ -23,16 +23,12 @@ import org.photonvision.targeting.PhotonPipelineResult;
 
 class EstimateCoprocMultiTagPose implements PoseEstimationStrategy {
   private final PhotonPoseEstimator estimator;
-  private PoseEstimationStrategy fallbackStrategy;
+  private final PoseEstimationStrategy fallbackStrategy;
 
   EstimateCoprocMultiTagPose(PhotonPoseEstimator estimator, Factory fallbackStrategyFactory) {
     Objects.requireNonNull(fallbackStrategyFactory, "fallbackStrategyFactory cannot be null");
     this.estimator = estimator;
     this.fallbackStrategy = fallbackStrategyFactory.create(estimator);
-  }
-
-  void setFallbackStrategy(PoseEstimationStrategy fallbackStrategy) {
-    this.fallbackStrategy = fallbackStrategy;
   }
 
   @Override
