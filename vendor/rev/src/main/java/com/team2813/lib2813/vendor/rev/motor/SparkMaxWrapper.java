@@ -15,8 +15,6 @@ limitations under the License.
 */
 package com.team2813.lib2813.vendor.rev.motor;
 
-import static org.wpilib.units.Units.Amps;
-
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
@@ -42,7 +40,6 @@ import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.units.measure.Current;
 
 public class SparkMaxWrapper implements PIDMotor, TelemetryLoggable {
   private final List<SparkMax> followers = new ArrayList<>();
@@ -80,7 +77,7 @@ public class SparkMaxWrapper implements PIDMotor, TelemetryLoggable {
     UnitTelemetry.log(table, "Position", position.magnitude(), position.unit());
     AngularVelocity velocity = getVelocityMeasure();
     UnitTelemetry.log(table, "Velocity", velocity.magnitude(), velocity.unit());
-    table.log("AppliedCurrent", getAppliedCurrent().in(Amps));
+    table.log("AppliedCurrent", motor.getOutputCurrent().get());
     table.log("Throttle", getThrottle());
   }
 
@@ -115,11 +112,6 @@ public class SparkMaxWrapper implements PIDMotor, TelemetryLoggable {
   @Override
   public Angle getPositionMeasure() {
     return Units.Rotations.of(encoder.getPosition().get());
-  }
-
-  @Override
-  public Current getAppliedCurrent() {
-    return Units.Amps.of(motor.getOutputCurrent().get());
   }
 
   @Override

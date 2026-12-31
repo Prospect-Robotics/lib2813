@@ -34,7 +34,6 @@ import org.wpilib.tunable.TunableRegistry;
 import org.wpilib.units.AngleUnit;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.Current;
 
 /**
  * Defines a generic subsystem comprising a motor and encoder.
@@ -400,11 +399,6 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
     public void set(ControlMode mode, double demand, double feedForward) {
       pidControlEnabled = false;
       motor.set(mode, demand, feedForward);
-    }
-
-    @Override
-    public Current getAppliedCurrent() {
-      return motor.getAppliedCurrent();
     }
 
     /**

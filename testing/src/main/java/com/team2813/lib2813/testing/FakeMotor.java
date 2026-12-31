@@ -22,7 +22,6 @@ import com.team2813.lib2813.control.Motor;
 import java.util.Objects;
 import org.wpilib.system.RobotController;
 import org.wpilib.units.Units;
-import org.wpilib.units.measure.Current;
 import org.wpilib.units.measure.Resistance;
 import org.wpilib.units.measure.Voltage;
 
@@ -126,22 +125,6 @@ public class FakeMotor implements Motor {
     this.controlMode = mode;
     this.demand = demand;
     this.feedForward = feedForward;
-  }
-
-  /**
-   * {@inheritDoc}
-   *
-   * @throws IllegalStateException if the current control mode does not support feedforward.
-   */
-  @Override
-  public final Current getAppliedCurrent() {
-    try {
-      return getMotorVoltage().div(resistance);
-    } catch (IllegalStateException e) {
-      throw new IllegalStateException("Cannot calculate voltage", e);
-    } catch (RuntimeException e) {
-      throw new RuntimeException("Cannot calculate voltage", e);
-    }
   }
 
   @Override

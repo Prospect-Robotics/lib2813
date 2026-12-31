@@ -45,7 +45,6 @@ import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.units.measure.Current;
 
 public class TalonFXWrapper implements PIDMotor, TelemetryLoggable {
   /** A list of followers, so that they aren't garbage collected */
@@ -104,7 +103,7 @@ public class TalonFXWrapper implements PIDMotor, TelemetryLoggable {
   @Override
   public void logTo(TelemetryTable table) {
     motor.logTo(table);
-    table.log("AppliedCurrent", getAppliedCurrent().in(Amps));
+    table.log("AppliedCurrent", motor.getStatorCurrent().getValue().in(Amps));
     table.log("Throttle", getThrottle());
   }
 
@@ -150,11 +149,6 @@ public class TalonFXWrapper implements PIDMotor, TelemetryLoggable {
   @Override
   public Angle getPositionMeasure() {
     return Units.Rotations.of(motor.getPosition().getValueAsDouble());
-  }
-
-  @Override
-  public Current getAppliedCurrent() {
-    return motor.getStatorCurrent().getValue();
   }
 
   @Override
