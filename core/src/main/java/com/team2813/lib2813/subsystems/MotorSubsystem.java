@@ -70,7 +70,6 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
   private final boolean logPeriodically;
 
   private boolean pidControlEnabled;
-  private boolean calledSuperLogTo = false;
 
   protected MotorSubsystem(MotorSubsystemConfiguration config) {
     controller = config.controller;
@@ -200,11 +199,7 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
 
   @Override
   public void logTo(TelemetryTable table) {
-    if (!calledSuperLogTo) {
-      super.logTo(table);
-      calledSuperLogTo = true;
-    }
-
+    super.logTo(table);
     table.log("controller", controller);
     table.log("position", encoder.getPositionMeasure().in(Rotations));
     table.log("setpoint", getSetpoint().in(Rotations));
