@@ -206,8 +206,8 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
   @Override
   public void periodic() {
     if (pidControlEnabled) {
-      double position = getMeasurement();
-      motor.set(controlMode, clampOutput(position));
+      double demand = controller.calculate(getMeasurement());
+      motor.set(controlMode, clampOutput(demand));
     }
     if (positionPublisher != null) {
       positionPublisher.set(encoder.getPositionMeasure().in(Rotations));
