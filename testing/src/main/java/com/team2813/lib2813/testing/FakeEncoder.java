@@ -28,7 +28,7 @@ import org.wpilib.units.measure.AngularVelocity;
  * @since 3.0.0
  */
 public class FakeEncoder implements Encoder {
-  private Angle position;
+  private Angle position = Units.Rotations.zero();
   private AngularVelocity velocity = Units.DegreesPerSecond.zero();
 
   @Override
