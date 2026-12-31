@@ -16,6 +16,7 @@ limitations under the License.
 package com.team2813.lib2813.vendor.ctre.motor;
 
 import static com.team2813.lib2813.util.InputValidation.checkCanId;
+import static org.wpilib.units.Units.Amps;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
@@ -39,12 +40,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.wpilib.telemetry.TelemetryLoggable;
+import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Current;
 
-public class TalonFXWrapper implements PIDMotor {
+public class TalonFXWrapper implements PIDMotor, TelemetryLoggable {
   /** A list of followers, so that they aren't garbage collected */
   private final List<TalonFX> followers = new ArrayList<>();
 
@@ -96,6 +99,13 @@ public class TalonFXWrapper implements PIDMotor {
    */
   public TalonFXWrapper(int canID, InvertType invertType) {
     this(canID, new CANBus(), invertType);
+  }
+
+  @Override
+  public void logTo(TelemetryTable table) {
+    motor.logTo(table);
+    table.log("AppliedCurrent", getAppliedCurrent().in(Amps));
+    table.log("Throttle", getThrottle());
   }
 
   public void set(ControlMode controlMode, double demand) {

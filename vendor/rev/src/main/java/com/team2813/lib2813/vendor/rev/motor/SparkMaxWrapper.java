@@ -15,6 +15,8 @@ limitations under the License.
 */
 package com.team2813.lib2813.vendor.rev.motor;
 
+import static org.wpilib.units.Units.Amps;
+
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
@@ -34,12 +36,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.internal.UnitTelemetry;
+import org.wpilib.telemetry.TelemetryLoggable;
+import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Current;
 
-public class SparkMaxWrapper implements PIDMotor {
+public class SparkMaxWrapper implements PIDMotor, TelemetryLoggable {
   private final List<SparkMax> followers = new ArrayList<>();
   private final SparkMax motor;
   private final RelativeEncoder encoder;
@@ -67,6 +72,16 @@ public class SparkMaxWrapper implements PIDMotor {
     resetMode = ResetMode.kResetSafeParameters;
     RevUtils.revConfig(() -> motor.configure(config, resetMode, persistMode));
     encoder = motor.getEncoder();
+  }
+
+  @Override
+  public void logTo(TelemetryTable table) {
+    Angle position = getPositionMeasure();
+    UnitTelemetry.log(table, "Position", position.magnitude(), position.unit());
+    AngularVelocity velocity = getVelocityMeasure();
+    UnitTelemetry.log(table, "Velocity", velocity.magnitude(), velocity.unit());
+    table.log("AppliedCurrent", getAppliedCurrent().in(Amps));
+    table.log("Throttle", getThrottle());
   }
 
   @Override

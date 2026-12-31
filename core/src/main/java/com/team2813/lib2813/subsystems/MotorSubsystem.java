@@ -15,7 +15,6 @@ limitations under the License.
 */
 package com.team2813.lib2813.subsystems;
 
-import static org.wpilib.units.Units.Amps;
 import static org.wpilib.units.Units.Rotations;
 
 import com.team2813.lib2813.control.ControlMode;
@@ -29,6 +28,7 @@ import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryLoggable;
 import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.tunable.TunableRegistry;
 import org.wpilib.units.AngleUnit;
@@ -206,10 +206,10 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
     }
 
     table.log("controller", controller);
+    table.log("motor", motor);
     table.log("position", encoder.getPositionMeasure().in(Rotations));
     table.log("setpoint", getSetpoint().in(Rotations));
     table.log("atPosition", atPosition());
-    table.log("appliedCurrent", motor.getAppliedCurrent().in(Amps));
   }
 
   /** A configuration for a MotorSubsystem */
@@ -365,11 +365,18 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
   }
 
   /** A motor that is controlled by a subclass of {@link MotorSubsystem}. */
-  protected final class ControlledMotor implements Motor {
+  protected final class ControlledMotor implements Motor, TelemetryLoggable {
     private final Motor motor;
 
     private ControlledMotor(Motor motor) {
       this.motor = motor;
+    }
+
+    @Override
+    public void logTo(TelemetryTable table) {
+      if (motor instanceof TelemetryLoggable m) {
+        m.logTo(table);
+      }
     }
 
     /**
