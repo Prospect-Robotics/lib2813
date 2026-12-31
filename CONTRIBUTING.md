@@ -74,7 +74,6 @@ lines to your `build.gradle`:
 ```groovy
 downloadDepsPreemptively.dependsOn gradle.includedBuild('lib2813').task(':lib:jar')
 downloadDepsPreemptively.dependsOn gradle.includedBuild('lib2813').task(':testing:jar')
-downloadDepsPreemptively.dependsOn gradle.includedBuild('lib2813').task(':limelight:jar')
 ```
 
 #### 3. Fixing vscode jank

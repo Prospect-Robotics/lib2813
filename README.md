@@ -22,7 +22,6 @@ lib2813-core = { module = "com.team2813.lib2813:core", version.ref="lib2813" }
 lib2813-vendor-ctre = { module = "com.team2813.lib2813:vendor-ctre", version.ref="lib2813" }
 lib2813-vendor-rev = { module = "com.team2813.lib2813:vendor-rev", version.ref="lib2813" }
 lib2813-vision = { module = "com.team2813.lib2813:vision", version.ref="lib2813" }
-lib2813-limelight = { module = "com.team2813.lib2813:limelight", version.ref="lib2813" }
 lib2813-testing = { module = "com.team2813.lib2813:testing", version.ref="lib2813" }
 ```
 
@@ -37,7 +36,6 @@ dependencies {
     implementation libs.lib2813.vendor.ctre
     implementation libs.lib2813.vendor.rev
     implementation libs.lib2813.vision
-    implementation libs.lib2813.limelight
     testImplementation libs.lib2813.testing
 }
 ```
@@ -59,8 +57,6 @@ To upgrade the version of the lib2813 libraries you are using, simply update the
   - `Phoenix6.json`
 - `com.team2813.lib2813:vendor-rev`:
   - `REVLib.json`
-- `com.team2813.lib2813:limelight`:
-  - none
 - `com.team2813.lib2813:vision`:
   - `AprilTag.json`
   - `CameraServer.json`
