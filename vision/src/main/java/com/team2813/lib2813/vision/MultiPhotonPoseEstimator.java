@@ -29,13 +29,7 @@ import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.wpilibj.DriverStation;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -73,7 +67,7 @@ import org.photonvision.targeting.PhotonPipelineResult;
  */
 public class MultiPhotonPoseEstimator<C extends Camera> implements AutoCloseable {
   static Set<PhotonPoseEstimator.PoseStrategy> UNSUPPORTED_POSE_STRATEGIES =
-      Set.of(
+      EnumSet.of(
           // Caller cannot access PhotonPoseEstimator so they cannot call setReferencePose().
           PhotonPoseEstimator.PoseStrategy.CLOSEST_TO_REFERENCE_POSE,
           // Requires cameraMatrix and distCoeffs, which processAllUnreadResults() doesn't provide.
