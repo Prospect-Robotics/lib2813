@@ -46,8 +46,8 @@ public final class ParameterizedIntakeSubsystemTest {
     params =
         ParameterizedIntakeSubsystem.Params.builder()
             .setControlMode(controlMode)
-            .setIntakeDemand(42)
-            .setOuttakeDemand(-3.1415)
+            .setIntakeDemand(controlMode == ControlMode.VOLTAGE ? 8 : 0.8)
+            .setOuttakeDemand(controlMode == ControlMode.VOLTAGE ? -3.1415 : -0.3)
             .build();
   }
 
@@ -66,13 +66,12 @@ public final class ParameterizedIntakeSubsystemTest {
 
       commandTester.runUntilComplete(command);
 
-      assertThat(fakeMotor.getDemand()).isWithin(0.01).of(params.intakeDemand());
+      assertThat(fakeMotor.get(params.controlMode())).isWithin(0.01).of(params.intakeDemand());
     }
   }
 
   @Test
   public void stopAfterIntakingItem(CommandTester commandTester) {
-    assumeTrue(!ControlMode.MOTION_MAGIC.equals(params.controlMode()));
     try (var intake = new ConcreteParameterizedIntakeSubsystem(fakeMotor, params)) {
       Command command = intake.intakeItemCommand();
       commandTester.runUntilComplete(command);
@@ -94,13 +93,12 @@ public final class ParameterizedIntakeSubsystemTest {
 
       commandTester.runUntilComplete(command);
 
-      assertThat(fakeMotor.getDemand()).isWithin(0.01).of(params.outtakeDemand());
+      assertThat(fakeMotor.get(params.controlMode())).isWithin(0.01).of(params.outtakeDemand());
     }
   }
 
   @Test
   public void stopAfterOuttakingItem(CommandTester commandTester) {
-    assumeTrue(!ControlMode.MOTION_MAGIC.equals(params.controlMode()));
     try (var intake = new ConcreteParameterizedIntakeSubsystem(fakeMotor, params)) {
       intake.intakeGamePiece();
       Command command = intake.outtakeItemCommand();
@@ -115,6 +113,6 @@ public final class ParameterizedIntakeSubsystemTest {
   }
 
   private void assertMotorIsRunning() {
-    assertThat(fakeMotor.getDemand()).isNotWithin(0.01).of(0.0);
+    assertThat(fakeMotor.get(params.controlMode())).isNotWithin(0.01).of(0.0);
   }
 }

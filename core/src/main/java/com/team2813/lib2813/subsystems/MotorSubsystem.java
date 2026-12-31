@@ -26,6 +26,7 @@ import java.util.function.Supplier;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.SubsystemBase;
+import org.wpilib.hardware.motor.MotorController;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryLoggable;
@@ -38,7 +39,7 @@ import org.wpilib.units.measure.Angle;
 /**
  * Defines a generic subsystem comprising a motor and encoder.
  *
- * <p>The MotorSybsystem supports a dual operation mode:
+ * <p>MotorSubsystem supports a dual operation mode:
  *
  * <ul>
  *   <li><b>PID Mode</b> - the user set a destination position (aka "setpoint") and the motor
@@ -52,15 +53,48 @@ import org.wpilib.units.measure.Angle;
  * controller. The motor system's {@link #isEnabled()} returns {@code true}.
  *
  * <p>The <b>Direct User Input Mode</b> is activated when the user calls the {@link
- * Motor#set(ControlMode,double,double)} or {@link Motor#set(ControlMode,double)} method on the
- * {@link #motor} field. The PID Mode is interrupted and disengaged, and {@link #isEnabled()}
- * returns {@code false}. It can be re-engaged with the {@link #enable()} method and will resume
- * movement toward setpoint.
+ * Motor#setVoltage(double)} or {@link Motor#setThrottle(double)} method on the {@link #motor}
+ * field. The PID Mode is interrupted and disengaged, and {@link #isEnabled()} returns {@code
+ * false}. It can be re-engaged with the {@link #enable()} method and will resume movement toward
+ * setpoint.
+ *
+ * <p>This is a generic class typed on a type that implements {@code Supplier<Angle>>}. Often that
+ * type is an enum type defined in the subclass of {@code MotorSubsystem}:
+ *
+ * <pre>{@code
+ * public final class Elevator extends MotorSubsystem<Elevator.Position> {
+ *
+ *   public enum Position implements Supplier<Angle> {
+ *     BOTTOM(-0.212500),
+ *     TOP(16.358496);
+ *
+ *     private final Angle position;
+ *
+ *     Position(double position) {
+ *       this.position = Rotations.of(position);
+ *     }
+ *
+ *     @Override
+ *     public Angle get() {
+ *       return position;
+ *     }
+ *   }
+ *
+ *   public Elevator() {
+ *     super(
+ *         new MotorSubsystemConfiguration(createMotor())
+ *             .controlMode(ControlMode.VOLTAGE)
+ *             .acceptableError(1.7)
+ *             .PID(0.2, 0.001, 0.001)
+ *             .rotationUnit(Units.Radians)
+ *             .startingPosition(Position.TOP));
+ *   }
+ * }
+ * }</pre>
  *
  * @param <T> the type of the {@link Supplier<Angle>} used to specify setpoints.
  */
 public abstract class MotorSubsystem<T extends Supplier<Angle>> extends SubsystemBase {
-
   protected final ControlledMotor motor;
   protected final Encoder encoder;
   protected final ControlMode controlMode;
@@ -190,7 +224,7 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
   public void periodic() {
     if (pidControlEnabled) {
       double demand = controller.calculate(getMeasurement());
-      motor.set(controlMode, clampOutput(demand));
+      controlMode.setOutput(motor, clampOutput(demand));
     }
     if (logPeriodically) {
       Telemetry.log(getName(), this);
@@ -242,7 +276,7 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
       controller = new PIDController(0, 0, 0);
       acceptableError = DEFAULT_ERROR;
       startingPosition = DEFAULT_STARTING_POSITION;
-      controlMode = ControlMode.DUTY_CYCLE;
+      controlMode = ControlMode.THROTTLE;
       rotationUnit = Units.Rotations;
     }
 
@@ -270,21 +304,14 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
 
     /**
      * Sets the control mode to use when giving output to the motor. Defaults to {@link
-     * ControlMode#DUTY_CYCLE}.
+     * ControlMode#THROTTLE}.
      *
      * @param controlMode The mode to use when controlling the motor
      * @return {@code this} for chaining
      * @throws IllegalArgumentException If {@code controlMode} is for positional control
      */
     public MotorSubsystemConfiguration controlMode(ControlMode controlMode) {
-      if (controlMode.isPositionalControl()) {
-        throw new IllegalArgumentException(
-            String.format(
-                "Control mode %s is for positional control. This is invalid! Please use a different"
-                    + " control mode",
-                controlMode));
-      }
-      this.controlMode = controlMode;
+      this.controlMode = Objects.requireNonNull(controlMode, "controlMode should not be null");
       return this;
     }
 
@@ -365,9 +392,9 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
 
   /** A motor that is controlled by a subclass of {@link MotorSubsystem}. */
   protected final class ControlledMotor implements Motor, TelemetryLoggable {
-    private final Motor motor;
+    private final MotorController motor;
 
-    private ControlledMotor(Motor motor) {
+    private ControlledMotor(MotorController motor) {
       this.motor = motor;
     }
 
@@ -381,24 +408,13 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
     /**
      * {@inheritDoc}
      *
-     * <p>Additionally, this method disables PID control of the subsystem
-     */
-    @Override
-    public void set(ControlMode mode, double demand) {
-      pidControlEnabled = false;
-      motor.set(mode, demand);
-    }
-
-    /**
-     * {@inheritDoc}
-     *
      * <p>Additionally, this method disables PID control of the subsystem. It <em>does not</em>
      * clamp the provided value.
      */
     @Override
-    public void set(ControlMode mode, double demand, double feedForward) {
+    public void setThrottle(double throttle) {
       pidControlEnabled = false;
-      motor.set(mode, demand, feedForward);
+      motor.setThrottle(throttle);
     }
 
     /**
@@ -410,7 +426,11 @@ public abstract class MotorSubsystem<T extends Supplier<Angle>> extends Subsyste
     @Override
     public void stopMotor() {
       pidControlEnabled = false;
-      motor.stopMotor();
+      if (motor instanceof Motor m) {
+        m.stopMotor();
+      } else {
+        motor.setThrottle(0);
+      }
     }
 
     @Override

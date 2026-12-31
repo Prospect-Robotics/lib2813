@@ -17,10 +17,10 @@ package com.team2813.lib2813.subsystems;
 
 import com.google.auto.value.AutoBuilder;
 import com.team2813.lib2813.control.ControlMode;
-import com.team2813.lib2813.control.Motor;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.InstantCommand;
 import org.wpilib.command2.SubsystemBase;
+import org.wpilib.hardware.motor.MotorController;
 
 /**
  * A subsystem for an intake.
@@ -28,7 +28,7 @@ import org.wpilib.command2.SubsystemBase;
  * @since 2.0.0
  */
 public abstract class ParameterizedIntakeSubsystem extends SubsystemBase implements AutoCloseable {
-  private final Motor intakeMotor;
+  private final MotorController intakeMotor;
   private final Params params;
 
   public record Params(ControlMode controlMode, double intakeDemand, double outtakeDemand) {
@@ -66,7 +66,7 @@ public abstract class ParameterizedIntakeSubsystem extends SubsystemBase impleme
     }
   }
 
-  protected ParameterizedIntakeSubsystem(Motor intakeMotor, Params params) {
+  protected ParameterizedIntakeSubsystem(MotorController intakeMotor, Params params) {
     this.intakeMotor = intakeMotor;
     this.params = params;
   }
@@ -100,7 +100,7 @@ public abstract class ParameterizedIntakeSubsystem extends SubsystemBase impleme
    * @param demand Demand of the motor. Meaning depends on the {@code ControlMode}.
    */
   protected final void setMotorDemand(double demand) {
-    intakeMotor.set(params.controlMode, demand);
+    params.controlMode.setOutput(intakeMotor, demand);
   }
 
   /**

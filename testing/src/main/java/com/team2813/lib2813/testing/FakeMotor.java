@@ -19,10 +19,8 @@ import static com.google.common.truth.Truth.assertThat;
 
 import com.team2813.lib2813.control.ControlMode;
 import com.team2813.lib2813.control.Motor;
-import java.util.Objects;
 import org.wpilib.system.RobotController;
 import org.wpilib.units.Units;
-import org.wpilib.units.measure.Resistance;
 import org.wpilib.units.measure.Voltage;
 
 /**
@@ -35,25 +33,8 @@ import org.wpilib.units.measure.Voltage;
  */
 public class FakeMotor implements Motor {
   private boolean isStopped = true;
-  private double feedForward = 0.0f;
   private boolean inverted = false;
-  public double demand = 0.0f;
-
-  public Resistance resistance = Resistance.ofBaseUnits(0.025f, Units.Ohms);
-  private ControlMode controlMode = ControlMode.VOLTAGE;
-
-  /** Gets the most recently applied demand value for this motor. */
-  public final double getDemand() {
-    return demand;
-  }
-
-  /**
-   * Gets the control mode used for the most recent time the demand value was updated for this
-   * motor.
-   */
-  public final ControlMode getControlMode() {
-    return controlMode;
-  }
+  private double throttle = 0.0f;
 
   /**
    * Gets the current voltage being applied to the motor.
@@ -62,32 +43,13 @@ public class FakeMotor implements Motor {
    * @throws IllegalStateException if the motor's control mode is not {@link ControlMode#VOLTAGE}.
    */
   public Voltage getMotorVoltage() {
-    if (!ControlMode.VOLTAGE.equals(controlMode)) {
-      throw new IllegalStateException("Cannot get voltage when controlMode is " + controlMode);
-    }
-    return Voltage.ofBaseUnits(demand, Units.Volts);
-  }
-
-  /**
-   * Gets the feedforward that was applied.
-   *
-   * @return feedforward, in fractional units between -1 and +1.
-   * @throws IllegalStateException if the current control mode does not support feedforward.
-   */
-  public double getFeedForward() {
-    return switch (controlMode) {
-      case VELOCITY, MOTION_MAGIC -> feedForward;
-      default ->
-          throw new IllegalStateException(
-              "Cannot get feedforward when controlMode is " + controlMode);
-    };
+    double voltage = throttle * RobotController.getBatteryVoltage();
+    return Voltage.ofBaseUnits(voltage, Units.Volts);
   }
 
   @Override
   public void stopMotor() {
-    if (controlMode != ControlMode.MOTION_MAGIC) {
-      set(controlMode, 0);
-    }
+    throttle = 0;
     isStopped = true;
   }
 
@@ -100,39 +62,45 @@ public class FakeMotor implements Motor {
     assertThat(isStopped).isTrue();
   }
 
-  @Override
-  public final void set(ControlMode mode, double demand) {
-    set(mode, demand, 0);
-  }
-
   /**
    * {@inheritDoc}
    *
-   * @throws AssertionError if the feedForward is not in the range [-1, 1].
+   * @throws AssertionError if the throttle is not in the range [-1, 1].
    */
   @Override
-  public void set(ControlMode mode, double demand, double feedForward) {
-    Objects.requireNonNull(mode, "mode should not be null");
-    if (feedForward >= 0) {
-      assertThat(feedForward).isAtMost(1.01);
+  public void setThrottle(double throttle) {
+    if (throttle >= 0) {
+      assertThat(throttle).isAtMost(1.01);
     } else {
-      assertThat(feedForward).isAtLeast(-1.01);
+      assertThat(throttle).isAtLeast(-1.01);
     }
+    this.throttle = throttle;
+    isStopped = throttleEssentiallyZero();
+  }
 
-    if (controlMode != ControlMode.MOTION_MAGIC) {
-      isStopped = (Math.abs(demand) <= 0.0001 && Math.abs(feedForward) <= 0.0001);
+  @Override
+  public void setVoltage(double voltage) {
+    double batteryVoltage = RobotController.getBatteryVoltage();
+    if (voltage > 0) {
+      assertThat(voltage).isAtMost(batteryVoltage * 1.01);
+    } else {
+      assertThat(voltage).isAtLeast(batteryVoltage * -1.01);
     }
-    this.controlMode = mode;
-    this.demand = demand;
-    this.feedForward = feedForward;
+    throttle = Math.clamp(voltage / batteryVoltage, -1, 1);
+    isStopped = throttleEssentiallyZero();
+  }
+
+  /** Gets the value of the motor for the given control mode. */
+  public double get(ControlMode controlMode) {
+    return switch (controlMode) {
+      case THROTTLE -> throttle;
+      case VOLTAGE -> throttle * RobotController.getBatteryVoltage();
+    };
   }
 
   @Override
   public double getThrottle() {
-    if (ControlMode.VOLTAGE.equals(controlMode)) {
-      return demand / RobotController.getBatteryVoltage();
-    }
-    return demand;
+    return throttle;
   }
 
   @Override
@@ -143,5 +111,9 @@ public class FakeMotor implements Motor {
   @Override
   public boolean getInverted() {
     return inverted;
+  }
+
+  private boolean throttleEssentiallyZero() {
+    return Math.abs(throttle) <= 0.0001;
   }
 }

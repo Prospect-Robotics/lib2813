@@ -29,7 +29,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.team2813.lib2813.control.ControlMode;
 import com.team2813.lib2813.control.InvertType;
 import com.team2813.lib2813.control.PIDMotor;
 import com.team2813.lib2813.subsystems.MotorSubsystem;
@@ -105,34 +104,6 @@ public class TalonFXWrapper implements PIDMotor, TelemetryLoggable {
     motor.logTo(table);
     table.log("AppliedCurrent", motor.getStatorCurrent().getValue().in(Amps));
     table.log("Throttle", getThrottle());
-  }
-
-  public void set(ControlMode controlMode, double demand) {
-    set(controlMode, demand, 0);
-  }
-
-  @Override
-  public void set(ControlMode controlMode, double demand, double feedForward) {
-    switch (controlMode) {
-      case VELOCITY:
-        VelocityDutyCycle v = new VelocityDutyCycle(demand);
-        v.FeedForward = feedForward;
-        motor.setControl(v);
-        break;
-      case MOTION_MAGIC:
-        MotionMagicDutyCycle mm = new MotionMagicDutyCycle(demand);
-        mm.FeedForward = feedForward;
-        motor.setControl(mm);
-        break;
-      case VOLTAGE:
-        VoltageOut vo = new VoltageOut(demand);
-        motor.setControl(vo);
-        break;
-      default:
-        DutyCycleOut dc = new DutyCycleOut(demand);
-        motor.setControl(dc);
-        break;
-    }
   }
 
   @Override
