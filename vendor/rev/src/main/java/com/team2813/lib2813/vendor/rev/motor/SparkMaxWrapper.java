@@ -25,7 +25,6 @@ import com.revrobotics.spark.config.AlternateEncoderConfig;
 import com.revrobotics.spark.config.ClosedLoopConfig;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-import com.team2813.lib2813.control.ControlMode;
 import com.team2813.lib2813.control.InvertType;
 import com.team2813.lib2813.control.PIDMotor;
 import com.team2813.lib2813.vendor.rev.InvertTypes;
@@ -79,24 +78,6 @@ public class SparkMaxWrapper implements PIDMotor, TelemetryLoggable {
     UnitTelemetry.log(table, "Velocity", velocity.magnitude(), velocity.unit());
     table.log("AppliedCurrent", motor.getOutputCurrent().get());
     table.log("Throttle", getThrottle());
-  }
-
-  @Override
-  public void set(ControlMode controlMode, double demand) {
-    set(controlMode, demand, 0);
-  }
-
-  @Override
-  public void set(ControlMode controlMode, double demand, double feedForward) {
-    switch (controlMode) {
-      case VOLTAGE:
-        motor.setVoltage(demand);
-        break;
-      case DUTY_CYCLE:
-      default:
-        motor.setThrottle(demand);
-        break;
-    }
   }
 
   @Override

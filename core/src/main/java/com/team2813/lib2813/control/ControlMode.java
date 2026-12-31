@@ -15,19 +15,27 @@ limitations under the License.
 */
 package com.team2813.lib2813.control;
 
+import org.wpilib.hardware.motor.MotorController;
+
 public enum ControlMode {
-  DUTY_CYCLE(false),
-  VELOCITY(false),
-  MOTION_MAGIC(true),
-  VOLTAGE(false);
+  VOLTAGE {
+    @Override
+    public void setOutput(MotorController motor, double output) {
+      motor.setVoltage(output);
+    }
+  },
+  THROTTLE {
+    @Override
+    public void setOutput(MotorController motor, double output) {
+      motor.setThrottle(output);
+    }
+  };
 
-  private final boolean isPositionalControl;
-
-  ControlMode(boolean isPositionalControl) {
-    this.isPositionalControl = isPositionalControl;
-  }
-
-  public boolean isPositionalControl() {
-    return isPositionalControl;
-  }
+  /**
+   * Sets the output on the given motor to the given value
+   *
+   * @param motor the motor.
+   * @param output the output value; interpretation depends on the {@link ControlMode} value.
+   */
+  public abstract void setOutput(MotorController motor, double output);
 }
